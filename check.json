@@ -1,0 +1,338 @@
+{
+  "project_name": "ai-knowledge-assistant",
+  "python_version": "3.11",
+  "node_version": "20",
+  "description": "Comprehensive testing, coverage, and diagnostics plan to ensure 100% service integration, eliminate dead code, and provide pinpoint error tracing across the full stack.",
+  "tasks": [
+    {
+      "task_id": "T01",
+      "task_name": "Backend Dead Code Analysis & Diagnostics Setup",
+      "objective": "Install tools to find unused Python code and create a full-system diagnostic script to pinpoint exact service failures.",
+      "subtasks": [
+        {
+          "subtask_id": "T01-S01",
+          "title": "Install diagnostic and coverage dependencies",
+          "purpose": "Add Vulture for dead code detection and ensure pytest coverage tools are ready.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Activate the virtual environment and install Vulture.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant",
+                "source backend/venv/bin/activate",
+                "pip install vulture==2.11"
+              ],
+              "files_to_create": [],
+              "expected_result": "Vulture is installed."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Run Vulture to detect any dead code in the backend.",
+              "commands": [
+                "vulture backend/app/ --min-confidence 80"
+              ],
+              "files_to_create": [],
+              "expected_result": "Outputs a list of potentially unused classes, functions, or variables (or exits cleanly if none found)."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "vulture --version returns 2.11"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T01-S02",
+          "title": "Create full-stack diagnostic script",
+          "purpose": "Build a standalone script that tests every single layer (DB, LLM, Embeddings, API) to immediately highlight where a failure originates.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the diagnostic script in the scripts directory.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/backend/scripts/diagnostics.py",
+                  "content": "import sys\nimport httpx\nimport asyncio\nfrom pathlib import Path\nimport tempfile\n\nAPI_BASE = \"http://localhost:8000/api/v1\"\n\nasync def run_diagnostics():\n    print(\"\\n🔍 Starting Full Stack Diagnostics...\\n\")\n    errors = 0\n\n    # 1. Check API Health\n    print(\"1. Testing API Health & Sub-services...\")\n    try:\n        async with httpx.AsyncClient() as client:\n            res = await client.get(f\"{API_BASE}/health\")\n            if res.status_code == 200:\n                data = res.json()\n                print(f\"   ✅ FastAPI is reachable (v{data.get('version')})\")\n                \n                if data.get('qdrant_connected'):\n                    print(\"   ✅ Qdrant Vector DB is connected and responding\")\n                else:\n                    print(\"   ❌ Qdrant Vector DB connection FAILED\")\n                    errors += 1\n                    \n                if data.get('embedding_model_loaded'):\n                    print(\"   ✅ Local Embedding Model loaded successfully\")\n                else:\n                    print(\"   ❌ Local Embedding Model load FAILED\")\n                    errors += 1\n            else:\n                print(f\"   ❌ API Health check failed with status {res.status_code}\")\n                errors += 1\n    except Exception as e:\n        print(f\"   ❌ API is completely unreachable: {e}\")\n        return\n\n    # 2. Test Ingestion Flow\n    print(\"\\n2. Testing File Ingestion Flow...\")\n    test_doc_id = None\n    with tempfile.NamedTemporaryFile(suffix=\".txt\", delete=False) as f:\n        f.write(b\"This is a diagnostic test document stating that the sky color is neon purple today.\")\n        temp_path = f.name\n\n    try:\n        async with httpx.AsyncClient() as client:\n            with open(temp_path, \"rb\") as f:\n                files = {\"file\": (\"diagnostic.txt\", f, \"text/plain\")}\n                res = await client.post(f\"{API_BASE}/ingest\", files=files)\n                if res.status_code == 200:\n                    data = res.json()\n                    test_doc_id = data.get(\"document_id\")\n                    print(f\"   ✅ File ingested successfully (Generated Doc ID: {test_doc_id})\")\n                else:\n                    print(f\"   ❌ File ingestion FAILED: {res.text}\")\n                    errors += 1\n    except Exception as e:\n        print(f\"   ❌ File ingestion request threw an exception: {e}\")\n        errors += 1\n\n    # 3. Test Retrieval and LLM (Gemini) Flow\n    print(\"\\n3. Testing Retrieval & Gemini LLM Flow...\")\n    if test_doc_id:\n        try:\n            async with httpx.AsyncClient(timeout=30.0) as client:\n                payload = {\"query\": \"What color is the sky today according to the documents?\"}\n                res = await client.post(f\"{API_BASE}/chat\", json=payload)\n                if res.status_code == 200:\n                    data = res.json()\n                    answer = data.get(\"answer\", \"\")\n                    sources = data.get(\"sources\", [])\n                    \n                    if \"neon purple\" in answer.lower():\n                        print(\"   ✅ Gemini LLM generated accurate grounded answer.\")\n                    else:\n                        print(f\"   ⚠️ Gemini LLM answered, but didn't use context properly. Answer: {answer}\")\n                        \n                    if len(sources) > 0 and sources[0].get('document_name') == \"diagnostic.txt\":\n                        print(\"   ✅ Qdrant successfully retrieved the correct chunk.\")\n                    else:\n                        print(\"   ❌ Retrieval failed to return the correct diagnostic chunk.\")\n                        errors += 1\n                else:\n                    print(f\"   ❌ Chat request FAILED (Gemini or Retrieval error): {res.text}\")\n                    errors += 1\n        except Exception as e:\n            print(f\"   ❌ Chat request threw an exception: {e}\")\n            errors += 1\n            \n        # 4. Cleanup\n        print(\"\\n4. Cleaning up diagnostic data...\")\n        try:\n            async with httpx.AsyncClient() as client:\n                res = await client.delete(f\"{API_BASE}/documents/{test_doc_id}\")\n                if res.status_code == 200:\n                    print(\"   ✅ Cleanup successful.\")\n                else:\n                    print(f\"   ⚠️ Cleanup failed: {res.text}\")\n        except Exception as e:\n            print(f\"   ⚠️ Cleanup exception: {e}\")\n    else:\n        print(\"   ⏭️ Skipping Chat and Cleanup tests because ingestion failed.\")\n\n    # Cleanup local temp file\n    Path(temp_path).unlink(missing_ok=True)\n\n    print(\"\\n== Diagnostic Summary ==\")\n    if errors == 0:\n        print(\"🟢 ALL SYSTEMS NOMINAL. The full RAG pipeline is working perfectly.\")\n    else:\n        print(f\"🔴 DETECTED {errors} ERROR(S). Check the logs of the failing subsystem.\")\n\nif __name__ == \"__main__\":\n    asyncio.run(run_diagnostics())\n"
+                }
+              ],
+              "expected_result": "Diagnostics script is created."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File backend/scripts/diagnostics.py exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "vulture runs without command-not-found errors",
+          "scripts/diagnostics.py is syntactically correct"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T02",
+      "task_name": "Backend Comprehensive Unit Tests",
+      "objective": "Achieve high test coverage by testing isolated backend services (LLM, Conversation Memory, Embeddings).",
+      "subtasks": [
+        {
+          "subtask_id": "T02-S01",
+          "title": "Add LLM and Conversation service tests",
+          "purpose": "Verify session management and Gemini prompt generation logic.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create tests/unit/test_services.py inside the backend directory.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/backend/tests/unit/test_services.py",
+                  "content": "import pytest\nfrom unittest.mock import patch, MagicMock\nfrom app.services.conversation_service import ConversationService\nfrom app.services.llm_service import LLMService\nfrom app.core.exceptions import InsufficientContextError\n\n# --- Conversation Service Tests ---\ndef test_conversation_session_creation():\n    service = ConversationService()\n    session_id = service.create_session()\n    assert session_id is not None\n    assert service.get_session(session_id) == []\n\ndef test_conversation_history_limit():\n    service = ConversationService()\n    session_id = service.create_session()\n    # Add 25 messages (limit is 20)\n    for i in range(25):\n        service.add_message(session_id, \"user\", f\"msg {i}\")\n    \n    history = service.get_history(session_id)\n    assert len(history) == 20\n    assert history[-1][\"content\"] == \"msg 24\"\n    assert history[0][\"content\"] == \"msg 5\"\n\ndef test_conversation_clear_session():\n    service = ConversationService()\n    session_id = service.create_session()\n    service.add_message(session_id, \"user\", \"hello\")\n    service.clear_session(session_id)\n    assert service.get_history(session_id) == []\n\n# --- LLM Service Tests ---\n@patch(\"app.services.llm_service.genai\")\ndef test_llm_build_prompt(mock_genai):\n    service = LLMService()\n    context = [{\"filename\": \"policy.pdf\", \"chunk_index\": 1, \"text\": \"PTO is 20 days.\"}]\n    history = [{\"role\": \"user\", \"content\": \"Hi\"}]\n    \n    prompt = service.build_prompt(\"How much PTO?\", context, history)\n    \n    assert \"PTO is 20 days.\" in prompt\n    assert \"[Source 1: policy.pdf, chunk 1]\" in prompt\n    assert \"User: Hi\" in prompt\n    assert \"QUESTION: How much PTO?\" in prompt\n\n@patch(\"app.services.llm_service.genai\")\ndef test_llm_insufficient_context(mock_genai):\n    service = LLMService()\n    with pytest.raises(InsufficientContextError):\n        service.generate_answer(\"What is the policy?\", context_chunks=[])\n"
+                }
+              ],
+              "expected_result": "Service tests are created."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Run pytest with coverage specifically targeting the app directory.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/backend",
+                "pytest --cov=app tests/unit/test_services.py -v"
+              ],
+              "files_to_create": [],
+              "expected_result": "Tests pass and output a coverage report."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "pytest executes the new service tests successfully."
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "backend/tests/unit/test_services.py exists and tests pass."
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T03",
+      "task_name": "Frontend Testing Infrastructure Setup",
+      "objective": "Install and configure Vitest and React Testing Library for the frontend.",
+      "subtasks": [
+        {
+          "subtask_id": "T03-S01",
+          "title": "Install Vitest and testing dependencies",
+          "purpose": "Provide a fast, Vite-native testing framework with DOM simulation.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Navigate to the frontend folder and install vitest and React Testing Library.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/frontend",
+                "npm install -D vitest@1.4.0 jsdom@24.0.0 @testing-library/react@14.2.1 @testing-library/jest-dom@6.4.2 @vitest/coverage-v8@1.4.0"
+              ],
+              "files_to_create": [],
+              "expected_result": "Testing dependencies are installed in package.json."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Update vite.config.js to include test configuration.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/vite.config.js",
+                  "content": "import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: 5173,\n    proxy: {\n      '/api': {\n        target: 'http://localhost:8000',\n        changeOrigin: true,\n        secure: false,\n      },\n    },\n  },\n  test: {\n    globals: true,\n    environment: 'jsdom',\n    setupFiles: './src/test/setup.js',\n    coverage: {\n      provider: 'v8',\n      reporter: ['text', 'json', 'html'],\n      exclude: ['node_modules/', 'src/test/setup.js', 'widget/']\n    }\n  },\n  build: {\n    outDir: 'dist',\n    sourcemap: true,\n  },\n});\n"
+                }
+              ],
+              "expected_result": "vite.config.js now includes the `test` block."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Create the frontend test setup file.",
+              "commands": [
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/test"
+              ],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/test/setup.js",
+                  "content": "import '@testing-library/jest-dom';\nimport { cleanup } from '@testing-library/react';\nimport { afterEach } from 'vitest';\n\n// Cleanup DOM after each test case\nafterEach(() => {\n  cleanup();\n});\n"
+                }
+              ],
+              "expected_result": "setup.js exists."
+            },
+            {
+              "step_number": "4",
+              "instruction": "Add test scripts to package.json.",
+              "commands": [
+                "npm pkg set scripts.test=\"vitest run\"",
+                "npm pkg set scripts.coverage=\"vitest run --coverage\""
+              ],
+              "files_to_create": [],
+              "expected_result": "package.json contains test and coverage scripts."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/vite.config.js contains the test block",
+              "npm run test exists in package.json"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Vitest config is properly integrated into Vite."
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T04",
+      "task_name": "Frontend Unit Tests Implementation",
+      "objective": "Write unit tests for UI components and custom hooks to verify state management and rendering.",
+      "subtasks": [
+        {
+          "subtask_id": "T04-S01",
+          "title": "Test Chat UI Components",
+          "purpose": "Ensure the ChatMessage and ChatInput components render conditionally and trigger callbacks correctly.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create tests for the ChatMessage component.",
+              "commands": [
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/components/widget/__tests__"
+              ],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/widget/__tests__/ChatMessage.test.jsx",
+                  "content": "import React from 'react';\nimport { render, screen } from '@testing-library/react';\nimport ChatMessage from '../ChatMessage';\n\ndescribe('ChatMessage', () => {\n  it('renders a user message correctly', () => {\n    const msg = { role: 'user', content: 'Hello AI' };\n    render(<ChatMessage message={msg} />);\n    expect(screen.getByText('Hello AI')).toBeInTheDocument();\n  });\n\n  it('renders an assistant message with sources', () => {\n    const msg = {\n      role: 'assistant',\n      content: 'Here is the data.',\n      sources: [{ document_name: 'test.pdf', chunk_index: 2, score: 0.95 }]\n    };\n    render(<ChatMessage message={msg} />);\n    expect(screen.getByText('Here is the data.')).toBeInTheDocument();\n    expect(screen.getByText(/test\\.pdf/)).toBeInTheDocument();\n    expect(screen.getByText(/chunk 2/)).toBeInTheDocument();\n  });\n\n  it('renders typing indicator when isTyping is true', () => {\n    const { container } = render(<ChatMessage isTyping={true} />);\n    // The typing indicator has 3 bouncing spans\n    const dots = container.querySelectorAll('span.bg-brand-600');\n    expect(dots.length).toBe(3);\n  });\n});\n"
+                }
+              ],
+              "expected_result": "ChatMessage.test.jsx exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create tests for the custom hooks.",
+              "commands": [
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/hooks/__tests__"
+              ],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/hooks/__tests__/useChat.test.js",
+                  "content": "import { renderHook, act } from '@testing-library/react';\nimport { useChat } from '../useChat';\nimport * as chatApi from '../../api/chat';\nimport { vi } from 'vitest';\n\n// Mock the API call\nvi.mock('../../api/chat');\n\ndescribe('useChat hook', () => {\n  beforeEach(() => {\n    sessionStorage.clear();\n    vi.clearAllMocks();\n  });\n\n  it('initializes with empty state', () => {\n    const { result } = renderHook(() => useChat());\n    expect(result.current.messages).toEqual([]);\n    expect(result.current.isLoading).toBe(false);\n    expect(result.current.error).toBe(null);\n  });\n\n  it('handles sending a message successfully', async () => {\n    chatApi.sendChatMessage.mockResolvedValue({\n      answer: 'Mocked response',\n      session_id: 'session-123',\n      sources: []\n    });\n\n    const { result } = renderHook(() => useChat());\n    \n    await act(async () => {\n      await result.current.sendMessage('Hello');\n    });\n\n    // 1 user message, 1 assistant message\n    expect(result.current.messages.length).toBe(2);\n    expect(result.current.messages[0].content).toBe('Hello');\n    expect(result.current.messages[1].content).toBe('Mocked response');\n    expect(result.current.sessionId).toBe('session-123');\n  });\n});\n"
+                }
+              ],
+              "expected_result": "useChat.test.js exists."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Run the frontend test suite.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/frontend",
+                "npm run test"
+              ],
+              "files_to_create": [],
+              "expected_result": "Tests execute and pass."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Vitest output shows 2 passing test files."
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Frontend unit tests exist and pass without errors."
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T05",
+      "task_name": "Execution & Coverage Finalization",
+      "objective": "Run the full stack and execute the newly written diagnostic script to confirm exact component operability.",
+      "subtasks": [
+        {
+          "subtask_id": "T05-S01",
+          "title": "Run Full System Diagnostics",
+          "purpose": "Verify everything from Qdrant up to the UI API proxy works properly together.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Start the backend infrastructure and API.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/backend",
+                "docker-compose up -d qdrant",
+                "source venv/bin/activate",
+                "uvicorn app.main:app --host 0.0.0.0 --port 8000 &",
+                "sleep 10"
+              ],
+              "files_to_create": [],
+              "expected_result": "FastAPI and Qdrant are running."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Run the diagnostic script.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/backend",
+                "source venv/bin/activate",
+                "python scripts/diagnostics.py"
+              ],
+              "files_to_create": [],
+              "expected_result": "Diagnostic prints a summary of all subsystems. Look for '🟢 ALL SYSTEMS NOMINAL'."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Run frontend code coverage generation.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/frontend",
+                "npm run coverage"
+              ],
+              "files_to_create": [],
+              "expected_result": "Generates a coverage table in the terminal and a detailed HTML report in frontend/coverage."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "diagnostics.py completes successfully",
+              "npm run coverage completes successfully"
+            ],
+            "possible_issues": ["Diagnostics fails at 'Gemini LLM Flow'"],
+            "fixes": ["Check that GEMINI_API_KEY in the backend .env is valid and active."]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "End-to-end functionality is confirmed.",
+          "Dead code metrics and unit tests are passing."
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat Widget Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f0f4f8; color: #1f2937; }
+    .page { max-width: 720px; margin: 0 auto; padding: 60px 24px; }
+    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+    p  { color: #6b7280; line-height: 1.7; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-top: 32px; }
+    .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+    pre { background: #111827; color: #86efac; border-radius: 10px; padding: 16px; font-size: 13px; overflow-x: auto; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Widget Demo Page</h1>
+    <p>This is a plain HTML page with no React, no npm, and no build step. The chat widget loads from two script tags and appears in the bottom-right corner.</p>
+    <p>Click the blue button in the bottom-right corner to open the chat. You can ask questions about any documents you have already ingested via the backend.</p>
+    <div class="card">
+      <h2>Embed code</h2>
+      <pre>&lt;script&gt;
+  window.KnowledgeWidgetConfig = {
+    apiUrl: "http://localhost:8000",
+    title: "AI Assistant",
+    primaryColor: "#1A56DB"
+  };
+&lt;/script&gt;
+&lt;script src="./chat-widget.js"&gt;&lt;/script&gt;</pre>
+    </div>
+  </div>
+
+  <!-- Widget integration -->
+  <script>
+    window.KnowledgeWidgetConfig = {
+      apiUrl: 'http://localhost:8000',
+      title: 'AI Assistant',
+      primaryColor: '#1A56DB'
+    };
+  </script>
+  <script src="./chat-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+{
+  "pipeline_name": "rag_system_refactor_pipeline",
+  "description": "Refactor backend and frontend architecture for performance, scalability, and maintainability.",
+  "execution_strategy": "sequential_with_dependency_validation",
+
+  "tasks": [
+    {
+      "task_id": "ARCH_001",
+      "title": "Refactor chat route into ChatService",
+      "execution_order": 1,
+      "depends_on": [],
+      "target_files": [
+        "backend/api/chat.py",
+        "backend/services/chat_service.py"
+      ],
+
+      "objective": "Move business logic from chat API route into a dedicated ChatService class.",
+
+      "implementation_steps": [
+        "Create backend/services/chat_service.py if it does not exist.",
+        "Define a ChatService class.",
+        "Move embedding generation logic from chat route into ChatService.generate_embeddings.",
+        "Move vector search logic into ChatService.search_documents.",
+        "Move prompt building and LLM invocation into ChatService.generate_response.",
+        "Expose ChatService.handle_chat(query, session_id).",
+        "Refactor backend/api/chat.py to only call ChatService.handle_chat."
+      ],
+
+      "verification_tasks": [
+        "Ensure no embedding generation exists in API route.",
+        "Ensure API route does not access database directly.",
+        "Ensure ChatService contains orchestration logic."
+      ],
+
+      "auto_tests": [
+        "Send POST /chat request and confirm response still returns valid output.",
+        "Run project startup and confirm no import errors.",
+        "Confirm embeddings are still generated."
+      ],
+
+      "rollback_conditions": [
+        "API returns 500 errors after refactor.",
+        "Chat responses are empty."
+      ]
+    },
+
+    {
+      "task_id": "PERF_001",
+      "title": "Remove blocking operations from async routes",
+      "execution_order": 2,
+      "depends_on": ["ARCH_001"],
+
+      "target_files": [
+        "backend/api/chat.py",
+        "backend/api/ingest.py",
+        "backend/services/embedding_service.py"
+      ],
+
+      "objective": "Ensure CPU-bound tasks do not block the FastAPI event loop.",
+
+      "implementation_steps": [
+        "Locate SentenceTransformer.encode usage.",
+        "Wrap embedding generation calls using fastapi.concurrency.run_in_threadpool.",
+        "Wrap PDF parsing and file processing inside threadpool execution.",
+        "Ensure vector DB queries do not block async loop."
+      ],
+
+      "verification_tasks": [
+        "Search codebase for direct model.encode usage.",
+        "Confirm all embedding calls go through threadpool wrapper."
+      ],
+
+      "auto_tests": [
+        "Run concurrent chat requests (>=5) and confirm no request starvation.",
+        "Measure average response time under load."
+      ],
+
+      "rollback_conditions": [
+        "Threadpool wrapper causes runtime errors."
+      ]
+    },
+
+    {
+      "task_id": "ARCH_002",
+      "title": "Centralize embedding generation",
+      "execution_order": 3,
+      "depends_on": ["ARCH_001"],
+
+      "target_files": [
+        "backend/services/embedding_service.py",
+        "backend/api/ingest.py",
+        "backend/workers/ingest_worker.py"
+      ],
+
+      "objective": "Ensure all embeddings are generated through EmbeddingService.",
+
+      "implementation_steps": [
+        "Create generate_embeddings(texts: List[str]) method in EmbeddingService.",
+        "Remove direct model.encode calls from other files.",
+        "Update ingestion and chat logic to call EmbeddingService.generate_embeddings."
+      ],
+
+      "verification_tasks": [
+        "Search for model.encode outside EmbeddingService.",
+        "Ensure only EmbeddingService loads the model."
+      ],
+
+      "auto_tests": [
+        "Run ingestion flow and confirm embeddings stored correctly."
+      ]
+    },
+
+    {
+      "task_id": "ARCH_003",
+      "title": "Implement background ingestion pipeline",
+      "execution_order": 4,
+      "depends_on": ["ARCH_002"],
+
+      "target_files": [
+        "backend/api/ingest.py",
+        "backend/workers/ingest_worker.py"
+      ],
+
+      "objective": "Move document ingestion processing into background worker.",
+
+      "implementation_steps": [
+        "Modify ingest API to enqueue job instead of processing file.",
+        "Create worker entrypoint that processes ingestion tasks.",
+        "Worker should parse document, split chunks, generate embeddings, and store vectors."
+      ],
+
+      "verification_tasks": [
+        "Confirm ingest endpoint returns quickly (<500ms).",
+        "Confirm worker receives ingestion job."
+      ],
+
+      "auto_tests": [
+        "Upload sample PDF.",
+        "Confirm worker inserts vectors into database.",
+        "Confirm vectors retrievable via search."
+      ]
+    },
+
+    {
+      "task_id": "DATA_001",
+      "title": "Fix document metadata",
+      "execution_order": 5,
+      "depends_on": ["ARCH_003"],
+
+      "target_files": [
+        "backend/api/documents.py"
+      ],
+
+      "objective": "Ensure correct metadata stored and returned.",
+
+      "implementation_steps": [
+        "Store chunk_count during ingestion.",
+        "Persist upload_date in database.",
+        "Modify document retrieval endpoint to return stored metadata."
+      ],
+
+      "verification_tasks": [
+        "Check metadata fields after ingestion.",
+        "Confirm chunk_count equals number of stored vectors."
+      ],
+
+      "auto_tests": [
+        "Ingest test document.",
+        "Call document list endpoint.",
+        "Verify metadata values."
+      ]
+    },
+
+    {
+      "task_id": "API_001",
+      "title": "Add pagination to document listing",
+      "execution_order": 6,
+      "depends_on": ["DATA_001"],
+
+      "target_files": [
+        "backend/api/documents.py",
+        "backend/db/qdrant_client.py"
+      ],
+
+      "objective": "Prevent loading entire dataset into memory.",
+
+      "implementation_steps": [
+        "Add page and limit query parameters.",
+        "Modify DB query to fetch subset.",
+        "Return total_count, page, page_size."
+      ],
+
+      "verification_tasks": [
+        "Confirm endpoint returns paginated results."
+      ],
+
+      "auto_tests": [
+        "Insert >100 documents.",
+        "Call documents endpoint with page=1 limit=10.",
+        "Verify only 10 documents returned."
+      ]
+    },
+
+    {
+      "task_id": "STATE_001",
+      "title": "Replace in-memory session store",
+      "execution_order": 7,
+      "depends_on": ["ARCH_001"],
+
+      "target_files": [
+        "backend/services/conversation_service.py"
+      ],
+
+      "objective": "Allow horizontal scaling by replacing TTLCache.",
+
+      "implementation_steps": [
+        "Remove TTLCache usage.",
+        "Implement Redis-backed session storage.",
+        "Ensure session retrieval works across instances."
+      ],
+
+      "verification_tasks": [
+        "Restart service and confirm sessions persist."
+      ],
+
+      "auto_tests": [
+        "Create conversation session.",
+        "Restart API server.",
+        "Confirm session still exists."
+      ]
+    },
+
+    {
+      "task_id": "FE_001",
+      "title": "Optimize chat UI rendering",
+      "execution_order": 8,
+      "depends_on": [],
+
+      "target_files": [
+        "frontend/components/chat/ChatWindow.jsx"
+      ],
+
+      "objective": "Prevent performance degradation with long chat histories.",
+
+      "implementation_steps": [
+        "Install react-window.",
+        "Replace message list with virtualized list.",
+        "Render only visible messages."
+      ],
+
+      "verification_tasks": [
+        "Confirm chat history still displays correctly."
+      ],
+
+      "auto_tests": [
+        "Insert 200 chat messages.",
+        "Verify UI performance remains smooth."
+      ]
+    },
+
+    {
+      "task_id": "FE_002",
+      "title": "Lazy-load heavy frontend dependencies",
+      "execution_order": 9,
+      "depends_on": ["FE_001"],
+
+      "target_files": [
+        "frontend/components/chat/ChatMessage.jsx"
+      ],
+
+      "objective": "Reduce bundle size and improve load time.",
+
+      "implementation_steps": [
+        "Lazy load react-markdown.",
+        "Lazy load syntax highlighter.",
+        "Add loading fallback."
+      ],
+
+      "verification_tasks": [
+        "Ensure markdown rendering still works."
+      ],
+
+      "auto_tests": [
+        "Run production build.",
+        "Measure bundle size reduction."
+      ]
+    }
+  ],
+
+  "dependency_graph": {
+    "ARCH_001": [],
+    "PERF_001": ["ARCH_001"],
+    "ARCH_002": ["ARCH_001"],
+    "ARCH_003": ["ARCH_002"],
+    "DATA_001": ["ARCH_003"],
+    "API_001": ["DATA_001"],
+    "STATE_001": ["ARCH_001"],
+    "FE_001": [],
+    "FE_002": ["FE_001"]
+  }
+}

@@ -1,0 +1,102 @@
+{"filename": "test.txt", "document_id": "d406987d-2fee-449f-9eea-60c79d5d6d9d", "event": "processing_document", "logger": "app.services.document_processor", "level": "info", "timestamp": "2026-03-12T12:26:39.813169Z"}
+{"filename": "test.txt", "chunk_count": 2, "event": "document_processed", "logger": "app.services.document_processor", "level": "info", "timestamp": "2026-03-12T12:26:39.825300Z"}
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 500 Internal Server Error"
+{"session_id": "bb7994bf-677f-4fbf-ae78-83dec6d4acef", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:27:04.500999Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:27:04.502000Z"}
+Load pretrained SentenceTransformer: BAAI/bge-small-en
+Xet Storage is enabled for this repo, but the 'hf_xet' package is not installed. Falling back to regular HTTP download. For better performance, install the package with: `pip install huggingface_hub[hf_xet]` or `pip install hf_xet`
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:27:19.720360Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+{"session_id": "453c76d5-6b3f-4c6e-8875-251ccdc8773a", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:27:20.690966Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 500 Internal Server Error"
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 500 Internal Server Error"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 500 Internal Server Error"
+{"session_id": "ec8c4dec-f1d8-4c48-91b8-405938ad046f", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:28:37.005352Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:28:37.006318Z"}
+Load pretrained SentenceTransformer: BAAI/bge-small-en
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:28:39.496928Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+{"session_id": "7b764bce-c85b-4243-a735-a6b05cfb34c9", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:28:40.437787Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 500 Internal Server Error"
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 500 Internal Server Error"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 500 Internal Server Error"
+{"session_id": "9523deae-7b2d-4527-a1fe-a3f169d6bdb6", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:29:37.151091Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:29:37.151091Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:29:37.152096Z"}
+{"session_id": "9523deae-7b2d-4527-a1fe-a3f169d6bdb6", "error": "Vector search failed: [WinError 10061] No connection could be made because the target machine actively refused it", "event": "chat_failed", "logger": "app.api.routes.chat", "level": "error", "timestamp": "2026-03-12T12:29:41.221712Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+{"session_id": "a8659c40-e0a2-418a-96eb-c933a8a08dd7", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:29:41.231884Z"}
+{"session_id": "a8659c40-e0a2-418a-96eb-c933a8a08dd7", "error": "Vector search failed: [WinError 10061] No connection could be made because the target machine actively refused it", "event": "chat_failed", "logger": "app.api.routes.chat", "level": "error", "timestamp": "2026-03-12T12:29:45.322356Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 500 Internal Server Error"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 500 Internal Server Error"
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 500 Internal Server Error"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 200 OK"
+{"session_id": "f7714c66-07d9-4f54-bf15-285314ace435", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:30:43.193941Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:30:43.194943Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:30:43.194943Z"}
+{"session_id": "f7714c66-07d9-4f54-bf15-285314ace435", "query_length": 5, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:30:43.197939Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+{"session_id": "36517932-db75-4cca-8e71-7e6ef24251b3", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:30:43.548987Z"}
+{"session_id": "36517932-db75-4cca-8e71-7e6ef24251b3", "query_length": 10, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:30:43.548987Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 200 OK"
+{"document_id": "doc-1", "event": "document_deleted", "logger": "app.api.routes.documents", "level": "info", "timestamp": "2026-03-12T12:30:43.563932Z"}
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 200 OK"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 200 OK"
+{"session_id": "5d266c50-67b0-48a8-97e2-ff11bd588cf0", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:31:14.913826Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:31:14.913826Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:31:14.913826Z"}
+{"session_id": "5d266c50-67b0-48a8-97e2-ff11bd588cf0", "query_length": 5, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:31:14.916825Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+{"session_id": "3fdbc907-21a1-4746-8eb8-eef448e92193", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:31:15.212989Z"}
+{"session_id": "3fdbc907-21a1-4746-8eb8-eef448e92193", "query_length": 10, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:31:15.212989Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 200 OK"
+{"document_id": "doc-1", "event": "document_deleted", "logger": "app.api.routes.documents", "level": "info", "timestamp": "2026-03-12T12:31:15.225473Z"}
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 200 OK"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 200 OK"
+{"session_id": "388d9221-2348-49aa-bb3f-91f1b21e4791", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:31:46.471576Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:31:46.471576Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:31:46.472615Z"}
+{"model": "gemini-1.5-flash", "event": "llm_service_initialized", "logger": "app.services.llm_service", "level": "info", "timestamp": "2026-03-12T12:31:46.474617Z"}
+{"error": "RetryError[<Future at 0x1897c9d0e50 state=finished raised LLMError>]", "path": "http://test/api/v1/chat", "event": "unhandled_exception", "logger": "app.main", "level": "error", "timestamp": "2026-03-12T12:31:50.728185Z"}
+{"session_id": "776acaa7-ca12-4a61-8acb-b68376a9ca2a", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:31:51.331771Z"}
+{"session_id": "776acaa7-ca12-4a61-8acb-b68376a9ca2a", "query_length": 10, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:31:51.331771Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 200 OK"
+{"document_id": "doc-1", "event": "document_deleted", "logger": "app.api.routes.documents", "level": "info", "timestamp": "2026-03-12T12:31:51.344562Z"}
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 200 OK"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 200 OK"
+{"session_id": "4cdeb35a-3c92-497b-aca8-6a5d27bf00dd", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:32:23.492234Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:32:23.492234Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:32:23.493233Z"}
+{"model": "gemini-1.5-flash", "event": "llm_service_initialized", "logger": "app.services.llm_service", "level": "info", "timestamp": "2026-03-12T12:32:23.495232Z"}
+{"error": "RetryError[<Future at 0x205601881f0 state=finished raised LLMError>]", "path": "http://test/api/v1/chat", "event": "unhandled_exception", "logger": "app.main", "level": "error", "timestamp": "2026-03-12T12:32:27.722895Z"}
+{"session_id": "7f33fba7-bd3b-4acd-9007-48219a66c026", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:32:28.361666Z"}
+{"session_id": "7f33fba7-bd3b-4acd-9007-48219a66c026", "query_length": 10, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:32:28.361666Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 200 OK"
+{"document_id": "doc-1", "event": "document_deleted", "logger": "app.api.routes.documents", "level": "info", "timestamp": "2026-03-12T12:32:28.375344Z"}
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 200 OK"
+HTTP Request: GET http://test/api/v1/health "HTTP/1.1 200 OK"
+{"session_id": "de8575b5-277e-42ef-a244-c896c8312f2e", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:33:24.042120Z"}
+{"model": "BAAI/bge-small-en", "event": "loading_embedding_model", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:33:24.042120Z"}
+{"model": "BAAI/bge-small-en", "event": "embedding_model_loaded", "logger": "app.services.embedding_service", "level": "info", "timestamp": "2026-03-12T12:33:24.043121Z"}
+{"session_id": "de8575b5-277e-42ef-a244-c896c8312f2e", "query_length": 5, "sources_count": 1, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:33:24.044121Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+{"session_id": "cc61aca3-23df-42d9-a978-d9c435581dd9", "event": "session_created", "logger": "app.services.conversation_service", "level": "info", "timestamp": "2026-03-12T12:33:24.050641Z"}
+{"session_id": "cc61aca3-23df-42d9-a978-d9c435581dd9", "query_length": 10, "sources_count": 0, "event": "chat_success", "logger": "app.api.routes.chat", "level": "info", "timestamp": "2026-03-12T12:33:24.051641Z"}
+HTTP Request: POST http://test/api/v1/chat "HTTP/1.1 200 OK"
+HTTP Request: POST http://test/api/v1/ingest "HTTP/1.1 422 Unprocessable Entity"
+HTTP Request: GET http://test/api/v1/documents "HTTP/1.1 200 OK"
+{"document_id": "doc-1", "event": "document_deleted", "logger": "app.api.routes.documents", "level": "info", "timestamp": "2026-03-12T12:33:24.067235Z"}
+HTTP Request: DELETE http://test/api/v1/documents/doc-1 "HTTP/1.1 200 OK"

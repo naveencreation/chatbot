@@ -1,0 +1,16 @@
+
+Starting Full Stack Diagnostics...
+
+1. Testing API Health & Sub-services...
+   [OK] FastAPI is reachable (v1.0.0)
+   [OK] Qdrant Vector DB is connected and responding
+   [OK] Local Embedding Model loaded successfully
+
+2. Testing File Ingestion Flow...
+   [ERROR] File ingestion FAILED: {"detail":"Failed to generate embeddings: Numpy is not available"}
+
+3. Testing Retrieval & Gemini LLM Flow...
+   Skipping Chat and Cleanup tests because ingestion failed.
+
+== Diagnostic Summary ==
+DETECTED 1 ERROR(S). Check the logs of the failing subsystem.

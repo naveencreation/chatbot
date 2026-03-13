@@ -1,0 +1,1399 @@
+{
+  "project_name": "ai-knowledge-assistant",
+  "python_version": "3.11",
+  "tasks": [
+    {
+      "task_id": "T01",
+      "task_name": "System Prerequisites",
+      "objective": "Verify and install all OS-level dependencies required before any Python or project setup begins.",
+      "subtasks": [
+        {
+          "subtask_id": "T01-S01",
+          "title": "Verify Python 3.11 is installed",
+          "purpose": "Confirm that Python 3.11 is available on the system before proceeding.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Run the following command to check the Python version installed on the system.",
+              "commands": ["python3.11 --version"],
+              "files_to_create": [],
+              "expected_result": "Output shows: Python 3.11.x"
+            },
+            {
+              "step_number": "2",
+              "instruction": "If Python 3.11 is not installed, run the following commands to install it on Ubuntu/Debian.",
+              "commands": [
+                "sudo apt-get update",
+                "sudo apt-get install -y python3.11 python3.11-venv python3.11-dev"
+              ],
+              "files_to_create": [],
+              "expected_result": "Python 3.11 is installed and accessible via python3.11 command."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: python3.11 --version and confirm output starts with 'Python 3.11'",
+              "Run: which python3.11 and confirm a valid path is returned"
+            ],
+            "possible_issues": ["Python 3.11 not found in PATH"],
+            "fixes": ["Run: sudo apt-get install -y python3.11 python3.11-venv python3.11-dev"]
+          }
+        },
+        {
+          "subtask_id": "T01-S02",
+          "title": "Install system dependencies",
+          "purpose": "Install OS packages required by Python libraries (PDF parsing, vector DB, etc.).",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Install required system packages using apt-get.",
+              "commands": [
+                "sudo apt-get update",
+                "sudo apt-get install -y build-essential curl git libpq-dev poppler-utils tesseract-ocr libmagic1 docker.io docker-compose"
+              ],
+              "files_to_create": [],
+              "expected_result": "All packages install without error."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Start and enable the Docker service.",
+              "commands": [
+                "sudo systemctl start docker",
+                "sudo systemctl enable docker",
+                "sudo usermod -aG docker $USER"
+              ],
+              "files_to_create": [],
+              "expected_result": "Docker daemon is running. 'docker ps' returns without error."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: docker --version and confirm Docker is installed",
+              "Run: docker-compose --version and confirm it is installed",
+              "Run: tesseract --version and confirm it is installed"
+            ],
+            "possible_issues": ["Docker socket permission denied for current user"],
+            "fixes": ["Run: newgrp docker OR log out and log back in to apply group membership"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "python3.11 --version returns Python 3.11.x",
+          "docker --version returns a valid version",
+          "docker ps runs without permission errors"
+        ],
+        "possible_issues": ["System is not Ubuntu/Debian"],
+        "fixes": ["Adjust apt-get commands to use the appropriate package manager for the OS (yum, brew, etc.)"]
+      }
+    },
+    {
+      "task_id": "T02",
+      "task_name": "Python Environment Setup",
+      "objective": "Create an isolated Python 3.11 virtual environment for the project.",
+      "subtasks": [
+        {
+          "subtask_id": "T02-S01",
+          "title": "Create virtual environment",
+          "purpose": "Isolate project dependencies from the system Python installation.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create a directory named 'ai-knowledge-assistant' in the home directory.",
+              "commands": ["mkdir -p ~/ai-knowledge-assistant"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Navigate into the project directory.",
+              "commands": ["cd ~/ai-knowledge-assistant"],
+              "files_to_create": [],
+              "expected_result": "Current working directory is ~/ai-knowledge-assistant"
+            },
+            {
+              "step_number": "3",
+              "instruction": "Create a Python 3.11 virtual environment named 'venv' inside the project directory.",
+              "commands": ["python3.11 -m venv venv"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/venv is created with bin/, lib/, and include/ subdirectories."
+            },
+            {
+              "step_number": "4",
+              "instruction": "Activate the virtual environment.",
+              "commands": ["source venv/bin/activate"],
+              "files_to_create": [],
+              "expected_result": "Shell prompt changes to show (venv). Running 'which python' returns the venv path."
+            },
+            {
+              "step_number": "5",
+              "instruction": "Upgrade pip inside the virtual environment to the latest stable version.",
+              "commands": ["pip install --upgrade pip==24.0"],
+              "files_to_create": [],
+              "expected_result": "pip 24.0 is installed inside the venv."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: which python — should return ~/ai-knowledge-assistant/venv/bin/python",
+              "Run: python --version — should return Python 3.11.x",
+              "Run: pip --version — should return pip 24.0"
+            ],
+            "possible_issues": ["venv module not available for Python 3.11"],
+            "fixes": ["Run: sudo apt-get install python3.11-venv"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "python --version inside venv returns Python 3.11.x",
+          "pip --version returns pip 24.0"
+        ],
+        "possible_issues": ["Wrong Python version active in venv"],
+        "fixes": ["Delete venv and recreate with: python3.11 -m venv venv"]
+      }
+    },
+    {
+      "task_id": "T03",
+      "task_name": "Project Initialization",
+      "objective": "Initialize the project repository with git, .gitignore, README, and base configuration files.",
+      "subtasks": [
+        {
+          "subtask_id": "T03-S01",
+          "title": "Initialize git repository",
+          "purpose": "Set up version control for the project.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Initialize a git repository in the project directory.",
+              "commands": ["cd ~/ai-knowledge-assistant && git init"],
+              "files_to_create": [],
+              "expected_result": "A .git directory is created inside ~/ai-knowledge-assistant"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create a .gitignore file in the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/.gitignore",
+                  "content": "venv/\n__pycache__/\n*.pyc\n*.pyo\n*.pyd\n.env\n.env.*\n*.egg-info/\ndist/\nbuild/\n.pytest_cache/\n.coverage\nhtmlcov/\n*.log\nlogs/\nuploads/\n*.db\n.DS_Store\nnode_modules/\n.idea/\n.vscode/\n"
+                }
+              ],
+              "expected_result": "File .gitignore exists at project root with the content above."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Create a README.md file in the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/README.md",
+                  "content": "# AI Knowledge Assistant\n\nA RAG-based conversational documentation system built with FastAPI, Qdrant, BAAI/bge-small-en, and Google Gemini Flash.\n\n## Stack\n- Backend: FastAPI (Python 3.11)\n- Vector DB: Qdrant\n- Embeddings: BAAI/bge-small-en\n- LLM: Google Gemini Flash API\n- Frontend: React\n- Infrastructure: Docker\n\n## Quickstart\n```bash\ncp .env.example .env\ndocker-compose up -d\nsource venv/bin/activate\nuvicorn app.main:app --reload\n```\n"
+                }
+              ],
+              "expected_result": "File README.md exists at project root."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: ls -la ~/ai-knowledge-assistant and confirm .git, .gitignore, README.md exist",
+              "Run: git status inside the project directory — should show untracked files"
+            ],
+            "possible_issues": ["git not installed"],
+            "fixes": ["Run: sudo apt-get install -y git"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          ".git directory exists",
+          ".gitignore file exists with venv/ as first entry",
+          "README.md file exists"
+        ],
+        "possible_issues": ["git init fails due to missing git"],
+        "fixes": ["Install git: sudo apt-get install -y git"]
+      }
+    },
+    {
+      "task_id": "T04",
+      "task_name": "Folder Structure Creation",
+      "objective": "Create the complete directory tree for the project before any code is written.",
+      "subtasks": [
+        {
+          "subtask_id": "T04-S01",
+          "title": "Create all project directories",
+          "purpose": "Establish the full folder structure so that all subsequent file creation steps have valid parent directories.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Run the following command to create all required directories at once.",
+              "commands": [
+                "mkdir -p ~/ai-knowledge-assistant/app/api/routes",
+                "mkdir -p ~/ai-knowledge-assistant/app/api/middleware",
+                "mkdir -p ~/ai-knowledge-assistant/app/core",
+                "mkdir -p ~/ai-knowledge-assistant/app/services",
+                "mkdir -p ~/ai-knowledge-assistant/app/models",
+                "mkdir -p ~/ai-knowledge-assistant/app/db",
+                "mkdir -p ~/ai-knowledge-assistant/app/utils",
+                "mkdir -p ~/ai-knowledge-assistant/app/workers",
+                "mkdir -p ~/ai-knowledge-assistant/tests/unit",
+                "mkdir -p ~/ai-knowledge-assistant/tests/integration",
+                "mkdir -p ~/ai-knowledge-assistant/uploads",
+                "mkdir -p ~/ai-knowledge-assistant/logs",
+                "mkdir -p ~/ai-knowledge-assistant/docker",
+                "mkdir -p ~/ai-knowledge-assistant/scripts"
+              ],
+              "files_to_create": [],
+              "expected_result": "All directories listed above exist under ~/ai-knowledge-assistant"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create empty __init__.py files in every Python package directory.",
+              "commands": [
+                "touch ~/ai-knowledge-assistant/app/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/api/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/api/routes/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/api/middleware/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/core/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/services/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/models/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/db/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/utils/__init__.py",
+                "touch ~/ai-knowledge-assistant/app/workers/__init__.py",
+                "touch ~/ai-knowledge-assistant/tests/__init__.py",
+                "touch ~/ai-knowledge-assistant/tests/unit/__init__.py",
+                "touch ~/ai-knowledge-assistant/tests/integration/__init__.py"
+              ],
+              "files_to_create": [],
+              "expected_result": "All __init__.py files exist in the directories listed above."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: find ~/ai-knowledge-assistant -type d | sort — confirm all directories listed in step 1 are present",
+              "Run: find ~/ai-knowledge-assistant -name '__init__.py' | sort — confirm 13 __init__.py files exist"
+            ],
+            "possible_issues": ["mkdir fails due to permission error"],
+            "fixes": ["Run: sudo chown -R $USER:$USER ~/ai-knowledge-assistant"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "app/api/routes/ directory exists",
+          "app/services/ directory exists",
+          "tests/unit/ directory exists",
+          "uploads/ directory exists",
+          "logs/ directory exists"
+        ],
+        "possible_issues": ["Partial directory creation"],
+        "fixes": ["Re-run all mkdir -p commands from step 1"]
+      }
+    },
+    {
+      "task_id": "T05",
+      "task_name": "Dependency Installation",
+      "objective": "Install all pinned Python dependencies into the virtual environment.",
+      "subtasks": [
+        {
+          "subtask_id": "T05-S01",
+          "title": "Create requirements.txt with pinned versions",
+          "purpose": "Define all project dependencies with exact versions to ensure reproducible installs.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file requirements.txt at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/requirements.txt",
+                  "content": "# Web Framework\nfastapi==0.110.0\nuvicorn[standard]==0.27.1\npython-multipart==0.0.9\n\n# Pydantic\npydantic==2.6.3\npydantic-settings==2.2.1\n\n# Vector Database\nqdrant-client==1.8.0\n\n# Embeddings\nsentence-transformers==2.5.1\ntorch==2.2.1\ntransformers==4.38.2\n\n# LLM\ngoogle-generativeai==0.4.1\n\n# Document Processing\npypdf2==3.0.1\npython-docx==1.1.0\nmarkdownify==0.12.1\nbeautifulsoup4==4.12.3\nlxml==5.1.0\n\n# Auth & Security\npython-jose[cryptography]==3.3.0\npasslib[bcrypt]==1.7.4\n\n# HTTP\nhttpx==0.27.0\n\n# Async\naiofiles==23.2.1\n\n# Logging\nstructlog==24.1.0\n\n# Testing\npytest==8.1.1\npytest-asyncio==0.23.5\npytest-cov==5.0.0\nhttpx==0.27.0\n\n# Utilities\npython-dotenv==1.0.1\ntenacity==8.2.3\ncachetools==5.3.3\n"
+                }
+              ],
+              "expected_result": "File requirements.txt exists at project root with all packages listed above."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Activate the virtual environment if not already active.",
+              "commands": ["source ~/ai-knowledge-assistant/venv/bin/activate"],
+              "files_to_create": [],
+              "expected_result": "Shell prompt shows (venv). 'which python' returns the venv path."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Install all packages from requirements.txt into the virtual environment.",
+              "commands": ["pip install -r ~/ai-knowledge-assistant/requirements.txt"],
+              "files_to_create": [],
+              "expected_result": "All packages install without errors. Final line shows 'Successfully installed ...'."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: pip show fastapi — confirm version 0.110.0",
+              "Run: pip show qdrant-client — confirm version 1.8.0",
+              "Run: pip show sentence-transformers — confirm version 2.5.1",
+              "Run: pip show google-generativeai — confirm version 0.4.1",
+              "Run: pip show pypdf2 — confirm version 3.0.1"
+            ],
+            "possible_issues": [
+              "Dependency conflict between torch and sentence-transformers",
+              "google-generativeai install fails due to missing grpcio"
+            ],
+            "fixes": [
+              "Run: pip install torch==2.2.1 --index-url https://download.pytorch.org/whl/cpu before running the full install",
+              "Run: pip install grpcio==1.62.0 then retry"
+            ]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "pip list shows all required packages at correct versions",
+          "python -c 'import fastapi; import qdrant_client; import sentence_transformers; import google.generativeai' runs without ImportError"
+        ],
+        "possible_issues": ["pip install times out on slow connections"],
+        "fixes": ["Run with: pip install -r requirements.txt --timeout 120"]
+      }
+    },
+    {
+      "task_id": "T06",
+      "task_name": "Configuration Setup",
+      "objective": "Create all configuration files including .env, settings module, and environment variable definitions.",
+      "subtasks": [
+        {
+          "subtask_id": "T06-S01",
+          "title": "Create .env.example and .env files",
+          "purpose": "Define all environment variables the application requires, with placeholder values in .env.example and real values in .env.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file .env.example at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/.env.example",
+                  "content": "# Application\nAPP_NAME=AI Knowledge Assistant\nAPP_VERSION=1.0.0\nDEBUG=false\nSECRET_KEY=replace-with-a-random-32-char-string\nALLOWED_HOSTS=localhost,127.0.0.1\n\n# API Server\nAPI_HOST=0.0.0.0\nAPI_PORT=8000\n\n# Qdrant Vector Database\nQDRANT_HOST=localhost\nQDRANT_PORT=6333\nQDRANT_COLLECTION_NAME=knowledge_base\nQDRANT_VECTOR_SIZE=384\n\n# Embedding Model\nEMBEDDING_MODEL_NAME=BAAI/bge-small-en\nEMBEDDING_DEVICE=cpu\n\n# Google Gemini\nGEMINI_API_KEY=your-gemini-api-key-here\nGEMINI_MODEL_NAME=gemini-1.5-flash\nGEMINI_MAX_TOKENS=1024\nGEMINI_TEMPERATURE=0.2\n\n# Chunking\nCHUNK_SIZE=512\nCHUNK_OVERLAP=64\n\n# Retrieval\nRETRIEVAL_TOP_K=5\nRETRIEVAL_SCORE_THRESHOLD=0.4\n\n# Auth\nJWT_ALGORITHM=HS256\nJWT_EXPIRE_MINUTES=60\n\n# Uploads\nUPLOAD_DIR=uploads\nMAX_UPLOAD_SIZE_MB=50\n\n# Logging\nLOG_LEVEL=INFO\nLOG_FILE=logs/app.log\n"
+                }
+              ],
+              "expected_result": "File .env.example exists at project root with all variables listed above."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Copy .env.example to .env. Then open .env and set GEMINI_API_KEY to your real Gemini API key and SECRET_KEY to a random 32-character string.",
+              "commands": ["cp ~/ai-knowledge-assistant/.env.example ~/ai-knowledge-assistant/.env"],
+              "files_to_create": [],
+              "expected_result": "File .env exists at project root. GEMINI_API_KEY and SECRET_KEY must be set to real values before running the application."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: ls ~/ai-knowledge-assistant/.env — file must exist",
+              "Run: grep GEMINI_API_KEY ~/ai-knowledge-assistant/.env — must show the variable"
+            ],
+            "possible_issues": [".env accidentally committed to git"],
+            "fixes": ["Confirm .env is listed in .gitignore. Run: git status and verify .env does not appear as a tracked file."]
+          }
+        },
+        {
+          "subtask_id": "T06-S02",
+          "title": "Create settings module",
+          "purpose": "Create a Pydantic-based settings class that loads all environment variables from .env into typed Python objects.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/core/config.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/core/config.py",
+                  "content": "from pydantic_settings import BaseSettings\nfrom pydantic import Field\nfrom functools import lru_cache\nfrom typing import List\n\n\nclass Settings(BaseSettings):\n    # Application\n    app_name: str = Field(default=\"AI Knowledge Assistant\", env=\"APP_NAME\")\n    app_version: str = Field(default=\"1.0.0\", env=\"APP_VERSION\")\n    debug: bool = Field(default=False, env=\"DEBUG\")\n    secret_key: str = Field(..., env=\"SECRET_KEY\")\n    allowed_hosts: str = Field(default=\"localhost\", env=\"ALLOWED_HOSTS\")\n\n    # API Server\n    api_host: str = Field(default=\"0.0.0.0\", env=\"API_HOST\")\n    api_port: int = Field(default=8000, env=\"API_PORT\")\n\n    # Qdrant\n    qdrant_host: str = Field(default=\"localhost\", env=\"QDRANT_HOST\")\n    qdrant_port: int = Field(default=6333, env=\"QDRANT_PORT\")\n    qdrant_collection_name: str = Field(default=\"knowledge_base\", env=\"QDRANT_COLLECTION_NAME\")\n    qdrant_vector_size: int = Field(default=384, env=\"QDRANT_VECTOR_SIZE\")\n\n    # Embedding\n    embedding_model_name: str = Field(default=\"BAAI/bge-small-en\", env=\"EMBEDDING_MODEL_NAME\")\n    embedding_device: str = Field(default=\"cpu\", env=\"EMBEDDING_DEVICE\")\n\n    # Gemini\n    gemini_api_key: str = Field(..., env=\"GEMINI_API_KEY\")\n    gemini_model_name: str = Field(default=\"gemini-1.5-flash\", env=\"GEMINI_MODEL_NAME\")\n    gemini_max_tokens: int = Field(default=1024, env=\"GEMINI_MAX_TOKENS\")\n    gemini_temperature: float = Field(default=0.2, env=\"GEMINI_TEMPERATURE\")\n\n    # Chunking\n    chunk_size: int = Field(default=512, env=\"CHUNK_SIZE\")\n    chunk_overlap: int = Field(default=64, env=\"CHUNK_OVERLAP\")\n\n    # Retrieval\n    retrieval_top_k: int = Field(default=5, env=\"RETRIEVAL_TOP_K\")\n    retrieval_score_threshold: float = Field(default=0.4, env=\"RETRIEVAL_SCORE_THRESHOLD\")\n\n    # Auth\n    jwt_algorithm: str = Field(default=\"HS256\", env=\"JWT_ALGORITHM\")\n    jwt_expire_minutes: int = Field(default=60, env=\"JWT_EXPIRE_MINUTES\")\n\n    # Uploads\n    upload_dir: str = Field(default=\"uploads\", env=\"UPLOAD_DIR\")\n    max_upload_size_mb: int = Field(default=50, env=\"MAX_UPLOAD_SIZE_MB\")\n\n    # Logging\n    log_level: str = Field(default=\"INFO\", env=\"LOG_LEVEL\")\n    log_file: str = Field(default=\"logs/app.log\", env=\"LOG_FILE\")\n\n    class Config:\n        env_file = \".env\"\n        env_file_encoding = \"utf-8\"\n        case_sensitive = False\n\n\n@lru_cache()\ndef get_settings() -> Settings:\n    return Settings()\n"
+                }
+              ],
+              "expected_result": "File app/core/config.py exists with the Settings class as shown."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Validate the settings module loads correctly by running the following Python command from the project root with the venv active.",
+              "commands": ["cd ~/ai-knowledge-assistant && python -c \"from app.core.config import get_settings; s = get_settings(); print(s.app_name, s.qdrant_host)\""],
+              "files_to_create": [],
+              "expected_result": "Output: AI Knowledge Assistant localhost"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/core/config.py exists",
+              "python -c 'from app.core.config import get_settings; get_settings()' runs without error"
+            ],
+            "possible_issues": ["ValidationError: SECRET_KEY field required"],
+            "fixes": ["Ensure .env file has SECRET_KEY=<some-value> set. Run: echo 'SECRET_KEY=changeme123456789012345678901234' >> .env"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          ".env file exists with all required variables",
+          "app/core/config.py loads without error",
+          "get_settings() returns a Settings instance"
+        ],
+        "possible_issues": ["Pydantic ValidationError on missing required fields"],
+        "fixes": ["Check .env file contains SECRET_KEY and GEMINI_API_KEY with non-empty values"]
+      }
+    },
+    {
+      "task_id": "T07",
+      "task_name": "Core Architecture Implementation",
+      "objective": "Implement the core shared infrastructure: logging setup, base exception classes, and dependency injection utilities.",
+      "subtasks": [
+        {
+          "subtask_id": "T07-S01",
+          "title": "Create structured logging module",
+          "purpose": "Set up structlog for structured, queryable JSON logs across all application components.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/core/logging.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/core/logging.py",
+                  "content": "import logging\nimport structlog\nimport sys\nfrom pathlib import Path\nfrom app.core.config import get_settings\n\n\ndef setup_logging() -> None:\n    settings = get_settings()\n\n    log_dir = Path(settings.log_file).parent\n    log_dir.mkdir(parents=True, exist_ok=True)\n\n    level = getattr(logging, settings.log_level.upper(), logging.INFO)\n\n    logging.basicConfig(\n        format=\"%(message)s\",\n        stream=sys.stdout,\n        level=level,\n    )\n\n    file_handler = logging.FileHandler(settings.log_file)\n    file_handler.setLevel(level)\n    logging.getLogger().addHandler(file_handler)\n\n    structlog.configure(\n        processors=[\n            structlog.stdlib.filter_by_level,\n            structlog.stdlib.add_logger_name,\n            structlog.stdlib.add_log_level,\n            structlog.stdlib.PositionalArgumentsFormatter(),\n            structlog.processors.TimeStamper(fmt=\"iso\"),\n            structlog.processors.StackInfoRenderer(),\n            structlog.processors.format_exc_info,\n            structlog.processors.UnicodeDecoder(),\n            structlog.processors.JSONRenderer(),\n        ],\n        context_class=dict,\n        logger_factory=structlog.stdlib.LoggerFactory(),\n        wrapper_class=structlog.stdlib.BoundLogger,\n        cache_logger_on_first_use=True,\n    )\n\n\ndef get_logger(name: str = __name__) -> structlog.stdlib.BoundLogger:\n    return structlog.get_logger(name)\n"
+                }
+              ],
+              "expected_result": "File app/core/logging.py exists with setup_logging and get_logger functions."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/core/logging.py exists",
+              "python -c 'from app.core.logging import get_logger; log = get_logger(); print(\"ok\")' runs without error"
+            ],
+            "possible_issues": ["structlog not installed"],
+            "fixes": ["Run: pip install structlog==24.1.0"]
+          }
+        },
+        {
+          "subtask_id": "T07-S02",
+          "title": "Create base exception classes",
+          "purpose": "Define custom exception classes used throughout the application for consistent error handling.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/core/exceptions.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/core/exceptions.py",
+                  "content": "class KnowledgeAssistantError(Exception):\n    \"\"\"Base exception for all application errors.\"\"\"\n    def __init__(self, message: str, status_code: int = 500):\n        self.message = message\n        self.status_code = status_code\n        super().__init__(self.message)\n\n\nclass DocumentIngestionError(KnowledgeAssistantError):\n    \"\"\"Raised when document ingestion fails.\"\"\"\n    def __init__(self, message: str):\n        super().__init__(message, status_code=422)\n\n\nclass EmbeddingError(KnowledgeAssistantError):\n    \"\"\"Raised when embedding generation fails.\"\"\"\n    def __init__(self, message: str):\n        super().__init__(message, status_code=500)\n\n\nclass RetrievalError(KnowledgeAssistantError):\n    \"\"\"Raised when vector retrieval fails.\"\"\"\n    def __init__(self, message: str):\n        super().__init__(message, status_code=500)\n\n\nclass LLMError(KnowledgeAssistantError):\n    \"\"\"Raised when LLM API call fails.\"\"\"\n    def __init__(self, message: str):\n        super().__init__(message, status_code=503)\n\n\nclass AuthenticationError(KnowledgeAssistantError):\n    \"\"\"Raised when authentication fails.\"\"\"\n    def __init__(self, message: str = \"Authentication failed\"):\n        super().__init__(message, status_code=401)\n\n\nclass DocumentNotFoundError(KnowledgeAssistantError):\n    \"\"\"Raised when a requested document does not exist.\"\"\"\n    def __init__(self, document_id: str):\n        super().__init__(f\"Document {document_id} not found\", status_code=404)\n\n\nclass InsufficientContextError(KnowledgeAssistantError):\n    \"\"\"Raised when retrieved context is insufficient to answer the query.\"\"\"\n    def __init__(self):\n        super().__init__(\"Insufficient context found to answer this question.\", status_code=200)\n"
+                }
+              ],
+              "expected_result": "File app/core/exceptions.py exists with all exception classes as shown."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/core/exceptions.py exists",
+              "python -c 'from app.core.exceptions import DocumentIngestionError, LLMError, AuthenticationError; print(\"ok\")' runs without error"
+            ],
+            "possible_issues": ["ImportError due to missing __init__.py in app/core/"],
+            "fixes": ["Run: touch ~/ai-knowledge-assistant/app/core/__init__.py"]
+          }
+        },
+        {
+          "subtask_id": "T07-S03",
+          "title": "Create Pydantic data models",
+          "purpose": "Define all request and response schemas used by the API endpoints.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/models/schemas.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/models/schemas.py",
+                  "content": "from pydantic import BaseModel, Field\nfrom typing import List, Optional\nfrom datetime import datetime\n\n\nclass SourceReference(BaseModel):\n    document_name: str\n    chunk_index: int\n    score: float\n    text_preview: str\n\n\nclass ChatMessage(BaseModel):\n    role: str  # 'user' or 'assistant'\n    content: str\n    timestamp: datetime = Field(default_factory=datetime.utcnow)\n\n\nclass ChatRequest(BaseModel):\n    query: str = Field(..., min_length=1, max_length=2000)\n    session_id: Optional[str] = None\n    collection_name: Optional[str] = None\n\n\nclass ChatResponse(BaseModel):\n    answer: str\n    sources: List[SourceReference]\n    session_id: str\n    query: str\n    timestamp: datetime = Field(default_factory=datetime.utcnow)\n\n\nclass DocumentMetadata(BaseModel):\n    document_id: str\n    filename: str\n    file_type: str\n    chunk_count: int\n    upload_date: datetime\n    collection_name: str\n\n\nclass DocumentListResponse(BaseModel):\n    documents: List[DocumentMetadata]\n    total: int\n\n\nclass IngestResponse(BaseModel):\n    document_id: str\n    filename: str\n    chunk_count: int\n    message: str\n\n\nclass DeleteDocumentResponse(BaseModel):\n    document_id: str\n    message: str\n\n\nclass HealthResponse(BaseModel):\n    status: str\n    version: str\n    qdrant_connected: bool\n    embedding_model_loaded: bool\n\n\nclass FeedbackRequest(BaseModel):\n    session_id: str\n    message_index: int\n    rating: int = Field(..., ge=1, le=5)\n    comment: Optional[str] = None\n\n\nclass FeedbackResponse(BaseModel):\n    message: str\n    session_id: str\n"
+                }
+              ],
+              "expected_result": "File app/models/schemas.py exists with all schema classes."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/models/schemas.py exists",
+              "python -c 'from app.models.schemas import ChatRequest, ChatResponse, HealthResponse; print(\"ok\")' runs without error"
+            ],
+            "possible_issues": ["Pydantic v1 vs v2 incompatibility"],
+            "fixes": ["Confirm pydantic==2.6.3 is installed: pip show pydantic"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "app/core/logging.py exists",
+          "app/core/exceptions.py exists",
+          "app/models/schemas.py exists",
+          "All three modules import without error from project root"
+        ],
+        "possible_issues": ["ModuleNotFoundError: No module named 'app'"],
+        "fixes": ["Ensure commands are run from ~/ai-knowledge-assistant directory, not a subdirectory"]
+      }
+    },
+    {
+      "task_id": "T08",
+      "task_name": "Feature Implementation",
+      "objective": "Implement all core service classes: document processor, embedding service, retrieval service, and LLM service.",
+      "subtasks": [
+        {
+          "subtask_id": "T08-S01",
+          "title": "Implement document processing service",
+          "purpose": "Create the service that parses PDF and text files, splits them into chunks, and prepares them for embedding.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/services/document_processor.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/services/document_processor.py",
+                  "content": "import uuid\nfrom pathlib import Path\nfrom typing import List, Dict, Any\nfrom datetime import datetime\n\nimport PyPDF2\n\nfrom app.core.config import get_settings\nfrom app.core.exceptions import DocumentIngestionError\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\nsettings = get_settings()\n\n\nclass DocumentChunk:\n    def __init__(self, text: str, chunk_index: int, document_id: str, filename: str):\n        self.text = text\n        self.chunk_index = chunk_index\n        self.document_id = document_id\n        self.filename = filename\n        self.chunk_id = str(uuid.uuid4())\n\n\nclass DocumentProcessor:\n    def __init__(self):\n        self.chunk_size = settings.chunk_size\n        self.chunk_overlap = settings.chunk_overlap\n\n    def extract_text_from_pdf(self, file_path: str) -> str:\n        text_parts = []\n        try:\n            with open(file_path, \"rb\") as f:\n                reader = PyPDF2.PdfReader(f)\n                for page in reader.pages:\n                    page_text = page.extract_text()\n                    if page_text:\n                        text_parts.append(page_text.strip())\n        except Exception as e:\n            raise DocumentIngestionError(f\"Failed to extract text from PDF {file_path}: {str(e)}\")\n        return \"\\n\\n\".join(text_parts)\n\n    def extract_text_from_txt(self, file_path: str) -> str:\n        try:\n            with open(file_path, \"r\", encoding=\"utf-8\", errors=\"ignore\") as f:\n                return f.read()\n        except Exception as e:\n            raise DocumentIngestionError(f\"Failed to read text file {file_path}: {str(e)}\")\n\n    def extract_text(self, file_path: str) -> str:\n        path = Path(file_path)\n        suffix = path.suffix.lower()\n        if suffix == \".pdf\":\n            return self.extract_text_from_pdf(file_path)\n        elif suffix in [\".txt\", \".md\", \".html\"]:\n            return self.extract_text_from_txt(file_path)\n        else:\n            raise DocumentIngestionError(f\"Unsupported file type: {suffix}. Supported: .pdf, .txt, .md, .html\")\n\n    def split_into_chunks(self, text: str) -> List[str]:\n        if not text.strip():\n            return []\n        words = text.split()\n        chunks = []\n        start = 0\n        while start < len(words):\n            end = start + self.chunk_size\n            chunk = \" \".join(words[start:end])\n            if chunk.strip():\n                chunks.append(chunk)\n            start += self.chunk_size - self.chunk_overlap\n        return chunks\n\n    def process_document(self, file_path: str, filename: str) -> List[DocumentChunk]:\n        document_id = str(uuid.uuid4())\n        logger.info(\"processing_document\", filename=filename, document_id=document_id)\n        text = self.extract_text(file_path)\n        if not text.strip():\n            raise DocumentIngestionError(f\"No text could be extracted from {filename}\")\n        raw_chunks = self.split_into_chunks(text)\n        if not raw_chunks:\n            raise DocumentIngestionError(f\"Document {filename} produced no chunks after splitting\")\n        chunks = [\n            DocumentChunk(\n                text=chunk_text,\n                chunk_index=i,\n                document_id=document_id,\n                filename=filename\n            )\n            for i, chunk_text in enumerate(raw_chunks)\n        ]\n        logger.info(\"document_processed\", filename=filename, chunk_count=len(chunks))\n        return chunks\n"
+                }
+              ],
+              "expected_result": "File app/services/document_processor.py exists with DocumentProcessor class."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/services/document_processor.py exists",
+              "python -c 'from app.services.document_processor import DocumentProcessor; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["PyPDF2 import fails"],
+            "fixes": ["Run: pip install pypdf2==3.0.1"]
+          }
+        },
+        {
+          "subtask_id": "T08-S02",
+          "title": "Implement embedding service",
+          "purpose": "Create a service that loads BAAI/bge-small-en and generates vector embeddings for document chunks and queries.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/services/embedding_service.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/services/embedding_service.py",
+                  "content": "from typing import List\nfrom sentence_transformers import SentenceTransformer\nfrom app.core.config import get_settings\nfrom app.core.exceptions import EmbeddingError\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\nsettings = get_settings()\n\n\nclass EmbeddingService:\n    _instance = None\n    _model = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\n    def load_model(self) -> None:\n        if self._model is None:\n            logger.info(\"loading_embedding_model\", model=settings.embedding_model_name)\n            try:\n                self._model = SentenceTransformer(\n                    settings.embedding_model_name,\n                    device=settings.embedding_device\n                )\n                logger.info(\"embedding_model_loaded\", model=settings.embedding_model_name)\n            except Exception as e:\n                raise EmbeddingError(f\"Failed to load embedding model: {str(e)}\")\n\n    def is_loaded(self) -> bool:\n        return self._model is not None\n\n    def embed_texts(self, texts: List[str]) -> List[List[float]]:\n        if self._model is None:\n            self.load_model()\n        if not texts:\n            return []\n        try:\n            embeddings = self._model.encode(\n                texts,\n                normalize_embeddings=True,\n                show_progress_bar=False,\n                batch_size=32\n            )\n            return embeddings.tolist()\n        except Exception as e:\n            raise EmbeddingError(f\"Failed to generate embeddings: {str(e)}\")\n\n    def embed_query(self, query: str) -> List[float]:\n        results = self.embed_texts([query])\n        if not results:\n            raise EmbeddingError(\"Embedding returned empty result for query\")\n        return results[0]\n\n\ndef get_embedding_service() -> EmbeddingService:\n    service = EmbeddingService()\n    if not service.is_loaded():\n        service.load_model()\n    return service\n"
+                }
+              ],
+              "expected_result": "File app/services/embedding_service.py exists with EmbeddingService class."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/services/embedding_service.py exists",
+              "python -c 'from app.services.embedding_service import EmbeddingService; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["sentence_transformers import fails due to missing torch"],
+            "fixes": ["Run: pip install torch==2.2.1 --index-url https://download.pytorch.org/whl/cpu && pip install sentence-transformers==2.5.1"]
+          }
+        },
+        {
+          "subtask_id": "T08-S03",
+          "title": "Implement LLM service",
+          "purpose": "Create a service that constructs RAG prompts from retrieved context and calls the Gemini Flash API to generate answers.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/services/llm_service.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/services/llm_service.py",
+                  "content": "from typing import List, Dict\nimport google.generativeai as genai\nfrom tenacity import retry, stop_after_attempt, wait_exponential\n\nfrom app.core.config import get_settings\nfrom app.core.exceptions import LLMError, InsufficientContextError\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\nsettings = get_settings()\n\nRAG_SYSTEM_PROMPT = \"\"\"You are a precise knowledge assistant. Your job is to answer questions using ONLY the context provided below.\n\nRules you must follow:\n1. Answer ONLY using information present in the provided context.\n2. If the context does not contain enough information to answer the question, respond with exactly: \"I don't have enough information in the provided documents to answer this question.\"\n3. Do NOT use any knowledge from outside the provided context.\n4. Always be concise and accurate.\n5. Do NOT fabricate citations, facts, or details.\"\"\"\n\n\nclass LLMService:\n    def __init__(self):\n        genai.configure(api_key=settings.gemini_api_key)\n        self.model = genai.GenerativeModel(settings.gemini_model_name)\n        logger.info(\"llm_service_initialized\", model=settings.gemini_model_name)\n\n    def build_prompt(self, query: str, context_chunks: List[Dict], conversation_history: List[Dict]) -> str:\n        context_text = \"\"\n        for i, chunk in enumerate(context_chunks):\n            context_text += f\"[Source {i+1}: {chunk['filename']}, chunk {chunk['chunk_index']}]\\n{chunk['text']}\\n\\n\"\n\n        history_text = \"\"\n        if conversation_history:\n            for msg in conversation_history[-6:]:\n                role = \"User\" if msg[\"role\"] == \"user\" else \"Assistant\"\n                history_text += f\"{role}: {msg['content']}\\n\"\n\n        prompt = f\"{RAG_SYSTEM_PROMPT}\\n\\n\"\n        if context_text:\n            prompt += f\"CONTEXT:\\n{context_text}\\n\"\n        if history_text:\n            prompt += f\"CONVERSATION HISTORY:\\n{history_text}\\n\"\n        prompt += f\"QUESTION: {query}\\n\\nANSWER:\"\n        return prompt\n\n    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))\n    def generate_answer(self, query: str, context_chunks: List[Dict], conversation_history: List[Dict] = None) -> str:\n        if not context_chunks:\n            raise InsufficientContextError()\n        if conversation_history is None:\n            conversation_history = []\n        prompt = self.build_prompt(query, context_chunks, conversation_history)\n        try:\n            response = self.model.generate_content(\n                prompt,\n                generation_config=genai.types.GenerationConfig(\n                    max_output_tokens=settings.gemini_max_tokens,\n                    temperature=settings.gemini_temperature,\n                )\n            )\n            if not response.text:\n                raise LLMError(\"Gemini API returned empty response\")\n            return response.text.strip()\n        except InsufficientContextError:\n            raise\n        except Exception as e:\n            raise LLMError(f\"Gemini API call failed: {str(e)}\")\n\n\n_llm_service_instance = None\n\n\ndef get_llm_service() -> LLMService:\n    global _llm_service_instance\n    if _llm_service_instance is None:\n        _llm_service_instance = LLMService()\n    return _llm_service_instance\n"
+                }
+              ],
+              "expected_result": "File app/services/llm_service.py exists with LLMService class."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/services/llm_service.py exists",
+              "python -c 'from app.services.llm_service import LLMService; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["google.generativeai import fails"],
+            "fixes": ["Run: pip install google-generativeai==0.4.1"]
+          }
+        },
+        {
+          "subtask_id": "T08-S04",
+          "title": "Implement conversation memory service",
+          "purpose": "Create a session-based in-memory conversation store that maintains multi-turn chat history per session.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/services/conversation_service.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/services/conversation_service.py",
+                  "content": "import uuid\nfrom typing import List, Dict, Optional\nfrom datetime import datetime\nfrom cachetools import TTLCache\n\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\n\nSESSION_TTL_SECONDS = 3600  # 1 hour\nMAX_SESSIONS = 1000\nMAX_HISTORY_LENGTH = 20\n\n\nclass ConversationService:\n    def __init__(self):\n        self._sessions: TTLCache = TTLCache(maxsize=MAX_SESSIONS, ttl=SESSION_TTL_SECONDS)\n\n    def create_session(self) -> str:\n        session_id = str(uuid.uuid4())\n        self._sessions[session_id] = []\n        logger.info(\"session_created\", session_id=session_id)\n        return session_id\n\n    def get_session(self, session_id: str) -> Optional[List[Dict]]:\n        return self._sessions.get(session_id)\n\n    def get_or_create_session(self, session_id: Optional[str]) -> str:\n        if session_id and session_id in self._sessions:\n            return session_id\n        return self.create_session()\n\n    def add_message(self, session_id: str, role: str, content: str) -> None:\n        if session_id not in self._sessions:\n            self._sessions[session_id] = []\n        history = self._sessions[session_id]\n        history.append({\"role\": role, \"content\": content, \"timestamp\": datetime.utcnow().isoformat()})\n        if len(history) > MAX_HISTORY_LENGTH:\n            self._sessions[session_id] = history[-MAX_HISTORY_LENGTH:]\n\n    def get_history(self, session_id: str) -> List[Dict]:\n        return self._sessions.get(session_id, [])\n\n    def clear_session(self, session_id: str) -> None:\n        if session_id in self._sessions:\n            del self._sessions[session_id]\n            logger.info(\"session_cleared\", session_id=session_id)\n\n\n_conversation_service_instance = None\n\n\ndef get_conversation_service() -> ConversationService:\n    global _conversation_service_instance\n    if _conversation_service_instance is None:\n        _conversation_service_instance = ConversationService()\n    return _conversation_service_instance\n"
+                }
+              ],
+              "expected_result": "File app/services/conversation_service.py exists with ConversationService class."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/services/conversation_service.py exists",
+              "python -c 'from app.services.conversation_service import ConversationService; c = ConversationService(); sid = c.create_session(); print(sid)' prints a UUID"
+            ],
+            "possible_issues": ["cachetools not installed"],
+            "fixes": ["Run: pip install cachetools==5.3.3"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "All four service files exist in app/services/",
+          "All four service modules import without error"
+        ],
+        "possible_issues": ["Circular import between services and config"],
+        "fixes": ["Ensure get_settings() is called inside functions, not at module import time for services that are imported early"]
+      }
+    },
+    {
+      "task_id": "T09",
+      "task_name": "Database Setup",
+      "objective": "Start Qdrant vector database using Docker and create the knowledge base collection.",
+      "subtasks": [
+        {
+          "subtask_id": "T09-S01",
+          "title": "Create docker-compose.yml for Qdrant",
+          "purpose": "Define Qdrant as a Docker service so it can be started with a single command.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file docker-compose.yml at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/docker-compose.yml",
+                  "content": "version: '3.8'\n\nservices:\n  qdrant:\n    image: qdrant/qdrant:v1.8.0\n    container_name: qdrant\n    restart: unless-stopped\n    ports:\n      - \"6333:6333\"\n      - \"6334:6334\"\n    volumes:\n      - qdrant_storage:/qdrant/storage\n    environment:\n      - QDRANT__SERVICE__HTTP_PORT=6333\n      - QDRANT__SERVICE__GRPC_PORT=6334\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:6333/healthz\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n\nvolumes:\n  qdrant_storage:\n"
+                }
+              ],
+              "expected_result": "File docker-compose.yml exists at project root."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Start Qdrant using docker-compose.",
+              "commands": ["cd ~/ai-knowledge-assistant && docker-compose up -d qdrant"],
+              "files_to_create": [],
+              "expected_result": "Qdrant container starts. 'docker ps' shows a running container named 'qdrant'."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Wait 10 seconds for Qdrant to fully initialize, then verify it is reachable.",
+              "commands": [
+                "sleep 10",
+                "curl -f http://localhost:6333/healthz"
+              ],
+              "files_to_create": [],
+              "expected_result": "curl returns HTTP 200 and body 'ok'."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: docker ps | grep qdrant — container is running",
+              "Run: curl http://localhost:6333/healthz — returns 'ok'"
+            ],
+            "possible_issues": ["Port 6333 already in use"],
+            "fixes": ["Run: sudo lsof -i :6333 to find the process, then kill it, then restart docker-compose"]
+          }
+        },
+        {
+          "subtask_id": "T09-S02",
+          "title": "Implement Qdrant database client module",
+          "purpose": "Create a Python module that connects to Qdrant and provides methods to create collections, upsert vectors, and search.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/db/qdrant_client.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/db/qdrant_client.py",
+                  "content": "from typing import List, Dict, Any, Optional\nfrom qdrant_client import QdrantClient\nfrom qdrant_client.http import models as qdrant_models\nfrom qdrant_client.http.exceptions import UnexpectedResponse\n\nfrom app.core.config import get_settings\nfrom app.core.exceptions import RetrievalError\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\nsettings = get_settings()\n\n\nclass QdrantDB:\n    def __init__(self):\n        self.client = QdrantClient(\n            host=settings.qdrant_host,\n            port=settings.qdrant_port,\n            timeout=30\n        )\n        self.collection_name = settings.qdrant_collection_name\n        self.vector_size = settings.qdrant_vector_size\n\n    def is_connected(self) -> bool:\n        try:\n            self.client.get_collections()\n            return True\n        except Exception:\n            return False\n\n    def ensure_collection_exists(self) -> None:\n        try:\n            existing = [c.name for c in self.client.get_collections().collections]\n            if self.collection_name not in existing:\n                self.client.create_collection(\n                    collection_name=self.collection_name,\n                    vectors_config=qdrant_models.VectorParams(\n                        size=self.vector_size,\n                        distance=qdrant_models.Distance.COSINE\n                    )\n                )\n                logger.info(\"collection_created\", collection=self.collection_name)\n            else:\n                logger.info(\"collection_exists\", collection=self.collection_name)\n        except Exception as e:\n            raise RetrievalError(f\"Failed to ensure collection exists: {str(e)}\")\n\n    def upsert_chunks(self, chunks: List[Dict[str, Any]], embeddings: List[List[float]]) -> int:\n        points = []\n        for chunk, embedding in zip(chunks, embeddings):\n            point = qdrant_models.PointStruct(\n                id=chunk[\"chunk_id\"],\n                vector=embedding,\n                payload={\n                    \"text\": chunk[\"text\"],\n                    \"document_id\": chunk[\"document_id\"],\n                    \"filename\": chunk[\"filename\"],\n                    \"chunk_index\": chunk[\"chunk_index\"]\n                }\n            )\n            points.append(point)\n        try:\n            self.client.upsert(\n                collection_name=self.collection_name,\n                points=points,\n                wait=True\n            )\n            logger.info(\"chunks_upserted\", count=len(points))\n            return len(points)\n        except Exception as e:\n            raise RetrievalError(f\"Failed to upsert chunks: {str(e)}\")\n\n    def search(self, query_vector: List[float], top_k: int = 5, score_threshold: float = 0.4) -> List[Dict]:\n        try:\n            results = self.client.search(\n                collection_name=self.collection_name,\n                query_vector=query_vector,\n                limit=top_k,\n                score_threshold=score_threshold,\n                with_payload=True\n            )\n            return [\n                {\n                    \"text\": r.payload[\"text\"],\n                    \"document_id\": r.payload[\"document_id\"],\n                    \"filename\": r.payload[\"filename\"],\n                    \"chunk_index\": r.payload[\"chunk_index\"],\n                    \"score\": r.score\n                }\n                for r in results\n            ]\n        except Exception as e:\n            raise RetrievalError(f\"Vector search failed: {str(e)}\")\n\n    def delete_by_document_id(self, document_id: str) -> int:\n        try:\n            result = self.client.delete(\n                collection_name=self.collection_name,\n                points_selector=qdrant_models.FilterSelector(\n                    filter=qdrant_models.Filter(\n                        must=[\n                            qdrant_models.FieldCondition(\n                                key=\"document_id\",\n                                match=qdrant_models.MatchValue(value=document_id)\n                            )\n                        ]\n                    )\n                ),\n                wait=True\n            )\n            logger.info(\"chunks_deleted\", document_id=document_id)\n            return 1\n        except Exception as e:\n            raise RetrievalError(f\"Failed to delete document {document_id}: {str(e)}\")\n\n    def list_documents(self) -> List[Dict]:\n        try:\n            records, _ = self.client.scroll(\n                collection_name=self.collection_name,\n                limit=10000,\n                with_payload=True,\n                with_vectors=False\n            )\n            seen = {}\n            for record in records:\n                doc_id = record.payload.get(\"document_id\")\n                if doc_id and doc_id not in seen:\n                    seen[doc_id] = {\n                        \"document_id\": doc_id,\n                        \"filename\": record.payload.get(\"filename\", \"\"),\n                    }\n            return list(seen.values())\n        except Exception as e:\n            raise RetrievalError(f\"Failed to list documents: {str(e)}\")\n\n\n_qdrant_db_instance = None\n\n\ndef get_qdrant_db() -> QdrantDB:\n    global _qdrant_db_instance\n    if _qdrant_db_instance is None:\n        _qdrant_db_instance = QdrantDB()\n        _qdrant_db_instance.ensure_collection_exists()\n    return _qdrant_db_instance\n"
+                }
+              ],
+              "expected_result": "File app/db/qdrant_client.py exists with QdrantDB class."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/db/qdrant_client.py exists",
+              "python -c 'from app.db.qdrant_client import get_qdrant_db; db = get_qdrant_db(); print(db.is_connected())' prints True"
+            ],
+            "possible_issues": ["Connection refused to localhost:6333"],
+            "fixes": ["Ensure Qdrant Docker container is running: docker ps | grep qdrant. If not running: docker-compose up -d qdrant"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "docker ps shows qdrant container running",
+          "curl http://localhost:6333/healthz returns ok",
+          "QdrantDB().is_connected() returns True",
+          "Collection 'knowledge_base' exists in Qdrant"
+        ],
+        "possible_issues": ["Qdrant container exits immediately after start"],
+        "fixes": ["Run: docker logs qdrant to see the error. Common fix: ensure the qdrant_storage volume has correct permissions"]
+      }
+    },
+    {
+      "task_id": "T10",
+      "task_name": "API Implementation",
+      "objective": "Implement all FastAPI route handlers, middleware, and the main application entry point.",
+      "subtasks": [
+        {
+          "subtask_id": "T10-S01",
+          "title": "Implement ingestion route",
+          "purpose": "Create the POST /api/v1/ingest endpoint that accepts a file upload and runs the full ingestion pipeline.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/api/routes/ingest.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/routes/ingest.py",
+                  "content": "import os\nimport uuid\nfrom pathlib import Path\nfrom fastapi import APIRouter, UploadFile, File, HTTPException\nimport aiofiles\n\nfrom app.core.config import get_settings\nfrom app.core.exceptions import DocumentIngestionError, EmbeddingError, RetrievalError\nfrom app.core.logging import get_logger\nfrom app.models.schemas import IngestResponse\nfrom app.services.document_processor import DocumentProcessor\nfrom app.services.embedding_service import get_embedding_service\nfrom app.db.qdrant_client import get_qdrant_db\n\nrouter = APIRouter()\nlogger = get_logger(__name__)\nsettings = get_settings()\n\nALLOWED_EXTENSIONS = {\".pdf\", \".txt\", \".md\", \".html\"}\n\n\n@router.post(\"/ingest\", response_model=IngestResponse, summary=\"Ingest a document into the knowledge base\")\nasync def ingest_document(file: UploadFile = File(...)):\n    suffix = Path(file.filename).suffix.lower()\n    if suffix not in ALLOWED_EXTENSIONS:\n        raise HTTPException(status_code=422, detail=f\"Unsupported file type '{suffix}'. Allowed: {ALLOWED_EXTENSIONS}\")\n\n    max_bytes = settings.max_upload_size_mb * 1024 * 1024\n    upload_dir = Path(settings.upload_dir)\n    upload_dir.mkdir(parents=True, exist_ok=True)\n\n    temp_filename = f\"{uuid.uuid4()}{suffix}\"\n    temp_path = upload_dir / temp_filename\n\n    try:\n        content = await file.read()\n        if len(content) > max_bytes:\n            raise HTTPException(status_code=413, detail=f\"File exceeds maximum size of {settings.max_upload_size_mb}MB\")\n\n        async with aiofiles.open(temp_path, \"wb\") as f:\n            await f.write(content)\n\n        processor = DocumentProcessor()\n        chunks = processor.process_document(str(temp_path), file.filename)\n\n        embedding_service = get_embedding_service()\n        texts = [c.text for c in chunks]\n        embeddings = embedding_service.embed_texts(texts)\n\n        db = get_qdrant_db()\n        chunk_dicts = [\n            {\n                \"chunk_id\": c.chunk_id,\n                \"text\": c.text,\n                \"document_id\": c.document_id,\n                \"filename\": c.filename,\n                \"chunk_index\": c.chunk_index\n            }\n            for c in chunks\n        ]\n        db.upsert_chunks(chunk_dicts, embeddings)\n\n        document_id = chunks[0].document_id\n        logger.info(\"ingest_success\", filename=file.filename, document_id=document_id, chunk_count=len(chunks))\n\n        return IngestResponse(\n            document_id=document_id,\n            filename=file.filename,\n            chunk_count=len(chunks),\n            message=f\"Document '{file.filename}' ingested successfully with {len(chunks)} chunks.\"\n        )\n\n    except (DocumentIngestionError, EmbeddingError, RetrievalError) as e:\n        logger.error(\"ingest_failed\", filename=file.filename, error=str(e))\n        raise HTTPException(status_code=e.status_code, detail=e.message)\n    finally:\n        if temp_path.exists():\n            os.remove(temp_path)\n"
+                }
+              ],
+              "expected_result": "File app/api/routes/ingest.py exists with the /ingest POST endpoint."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/api/routes/ingest.py exists",
+              "python -c 'from app.api.routes.ingest import router; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["aiofiles not installed"],
+            "fixes": ["Run: pip install aiofiles==23.2.1"]
+          }
+        },
+        {
+          "subtask_id": "T10-S02",
+          "title": "Implement chat route",
+          "purpose": "Create the POST /api/v1/chat endpoint that accepts a user query, retrieves context, and returns a grounded answer.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/api/routes/chat.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/routes/chat.py",
+                  "content": "from fastapi import APIRouter, HTTPException\nfrom app.core.config import get_settings\nfrom app.core.exceptions import LLMError, RetrievalError, InsufficientContextError\nfrom app.core.logging import get_logger\nfrom app.models.schemas import ChatRequest, ChatResponse, SourceReference\nfrom app.services.embedding_service import get_embedding_service\nfrom app.services.llm_service import get_llm_service\nfrom app.services.conversation_service import get_conversation_service\nfrom app.db.qdrant_client import get_qdrant_db\n\nrouter = APIRouter()\nlogger = get_logger(__name__)\nsettings = get_settings()\n\n\n@router.post(\"/chat\", response_model=ChatResponse, summary=\"Query the knowledge base\")\nasync def chat(request: ChatRequest):\n    conversation_service = get_conversation_service()\n    session_id = conversation_service.get_or_create_session(request.session_id)\n\n    try:\n        embedding_service = get_embedding_service()\n        query_vector = embedding_service.embed_query(request.query)\n\n        db = get_qdrant_db()\n        retrieved_chunks = db.search(\n            query_vector=query_vector,\n            top_k=settings.retrieval_top_k,\n            score_threshold=settings.retrieval_score_threshold\n        )\n\n        history = conversation_service.get_history(session_id)\n\n        if not retrieved_chunks:\n            answer = \"I don't have enough information in the provided documents to answer this question.\"\n            sources = []\n        else:\n            llm_service = get_llm_service()\n            try:\n                answer = llm_service.generate_answer(\n                    query=request.query,\n                    context_chunks=retrieved_chunks,\n                    conversation_history=history\n                )\n            except InsufficientContextError as e:\n                answer = e.message\n            sources = [\n                SourceReference(\n                    document_name=chunk[\"filename\"],\n                    chunk_index=chunk[\"chunk_index\"],\n                    score=round(chunk[\"score\"], 4),\n                    text_preview=chunk[\"text\"][:200]\n                )\n                for chunk in retrieved_chunks\n            ]\n\n        conversation_service.add_message(session_id, \"user\", request.query)\n        conversation_service.add_message(session_id, \"assistant\", answer)\n\n        logger.info(\"chat_success\", session_id=session_id, query_length=len(request.query), sources_count=len(sources))\n\n        return ChatResponse(\n            answer=answer,\n            sources=sources,\n            session_id=session_id,\n            query=request.query\n        )\n\n    except (LLMError, RetrievalError) as e:\n        logger.error(\"chat_failed\", session_id=session_id, error=str(e))\n        raise HTTPException(status_code=e.status_code, detail=e.message)\n"
+                }
+              ],
+              "expected_result": "File app/api/routes/chat.py exists with the /chat POST endpoint."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/api/routes/chat.py exists",
+              "python -c 'from app.api.routes.chat import router; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["ImportError from missing services"],
+            "fixes": ["Confirm all files from T08 were created correctly. Run each service import individually to isolate the failing module."]
+          }
+        },
+        {
+          "subtask_id": "T10-S03",
+          "title": "Implement documents admin route",
+          "purpose": "Create GET /api/v1/documents and DELETE /api/v1/documents/{document_id} endpoints for admin document management.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/api/routes/documents.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/routes/documents.py",
+                  "content": "from fastapi import APIRouter, HTTPException\nfrom app.core.exceptions import RetrievalError\nfrom app.core.logging import get_logger\nfrom app.models.schemas import DocumentListResponse, DeleteDocumentResponse, DocumentMetadata\nfrom app.db.qdrant_client import get_qdrant_db\nfrom datetime import datetime\n\nrouter = APIRouter()\nlogger = get_logger(__name__)\n\n\n@router.get(\"/documents\", response_model=DocumentListResponse, summary=\"List all indexed documents\")\nasync def list_documents():\n    try:\n        db = get_qdrant_db()\n        docs = db.list_documents()\n        metadata_list = [\n            DocumentMetadata(\n                document_id=d[\"document_id\"],\n                filename=d[\"filename\"],\n                file_type=d[\"filename\"].rsplit(\".\", 1)[-1] if \".\" in d[\"filename\"] else \"unknown\",\n                chunk_count=0,\n                upload_date=datetime.utcnow(),\n                collection_name=\"knowledge_base\"\n            )\n            for d in docs\n        ]\n        return DocumentListResponse(documents=metadata_list, total=len(metadata_list))\n    except RetrievalError as e:\n        raise HTTPException(status_code=500, detail=e.message)\n\n\n@router.delete(\"/documents/{document_id}\", response_model=DeleteDocumentResponse, summary=\"Delete a document by ID\")\nasync def delete_document(document_id: str):\n    try:\n        db = get_qdrant_db()\n        db.delete_by_document_id(document_id)\n        logger.info(\"document_deleted\", document_id=document_id)\n        return DeleteDocumentResponse(document_id=document_id, message=f\"Document {document_id} deleted successfully.\")\n    except RetrievalError as e:\n        raise HTTPException(status_code=500, detail=e.message)\n"
+                }
+              ],
+              "expected_result": "File app/api/routes/documents.py exists with GET /documents and DELETE /documents/{id} endpoints."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/api/routes/documents.py exists",
+              "python -c 'from app.api.routes.documents import router; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": ["ImportError from qdrant_client"],
+            "fixes": ["Ensure Qdrant is running and app/db/qdrant_client.py was created in T09"]
+          }
+        },
+        {
+          "subtask_id": "T10-S04",
+          "title": "Implement health check route",
+          "purpose": "Create GET /health endpoint that checks Qdrant connectivity and embedding model status.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/api/routes/health.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/routes/health.py",
+                  "content": "from fastapi import APIRouter\nfrom app.core.config import get_settings\nfrom app.models.schemas import HealthResponse\nfrom app.db.qdrant_client import get_qdrant_db\nfrom app.services.embedding_service import EmbeddingService\n\nrouter = APIRouter()\nsettings = get_settings()\n\n\n@router.get(\"/health\", response_model=HealthResponse, summary=\"System health check\")\nasync def health_check():\n    db = get_qdrant_db()\n    qdrant_ok = db.is_connected()\n    embedding_service = EmbeddingService()\n    embedding_loaded = embedding_service.is_loaded()\n    return HealthResponse(\n        status=\"ok\" if qdrant_ok else \"degraded\",\n        version=settings.app_version,\n        qdrant_connected=qdrant_ok,\n        embedding_model_loaded=embedding_loaded\n    )\n"
+                }
+              ],
+              "expected_result": "File app/api/routes/health.py exists with GET /health endpoint."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/api/routes/health.py exists",
+              "python -c 'from app.api.routes.health import router; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T10-S05",
+          "title": "Create FastAPI application entry point",
+          "purpose": "Create app/main.py that assembles all routes, middleware, and startup/shutdown events into the FastAPI application.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/main.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/main.py",
+                  "content": "from fastapi import FastAPI, Request\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.responses import JSONResponse\nfrom contextlib import asynccontextmanager\n\nfrom app.core.config import get_settings\nfrom app.core.logging import setup_logging, get_logger\nfrom app.core.exceptions import KnowledgeAssistantError\nfrom app.api.routes import chat, ingest, documents, health\nfrom app.db.qdrant_client import get_qdrant_db\nfrom app.services.embedding_service import get_embedding_service\n\nsettings = get_settings()\nsetup_logging()\nlogger = get_logger(__name__)\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    logger.info(\"application_starting\", version=settings.app_version)\n    try:\n        db = get_qdrant_db()\n        db.ensure_collection_exists()\n        logger.info(\"qdrant_connected\", host=settings.qdrant_host, port=settings.qdrant_port)\n    except Exception as e:\n        logger.error(\"qdrant_connection_failed\", error=str(e))\n    try:\n        get_embedding_service()\n        logger.info(\"embedding_model_loaded\", model=settings.embedding_model_name)\n    except Exception as e:\n        logger.error(\"embedding_model_load_failed\", error=str(e))\n    logger.info(\"application_ready\")\n    yield\n    logger.info(\"application_shutting_down\")\n\n\napp = FastAPI(\n    title=settings.app_name,\n    version=settings.app_version,\n    description=\"RAG-Based Conversational Documentation System\",\n    lifespan=lifespan\n)\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n\n@app.exception_handler(KnowledgeAssistantError)\nasync def knowledge_assistant_exception_handler(request: Request, exc: KnowledgeAssistantError):\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\"detail\": exc.message, \"error_type\": type(exc).__name__}\n    )\n\n\n@app.exception_handler(Exception)\nasync def generic_exception_handler(request: Request, exc: Exception):\n    logger.error(\"unhandled_exception\", error=str(exc), path=str(request.url))\n    return JSONResponse(status_code=500, content={\"detail\": \"An unexpected error occurred.\"})\n\n\napp.include_router(health.router, prefix=\"/api/v1\", tags=[\"Health\"])\napp.include_router(chat.router, prefix=\"/api/v1\", tags=[\"Chat\"])\napp.include_router(ingest.router, prefix=\"/api/v1\", tags=[\"Ingestion\"])\napp.include_router(documents.router, prefix=\"/api/v1\", tags=[\"Documents\"])\n"
+                }
+              ],
+              "expected_result": "File app/main.py exists with the FastAPI app instance."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Verify the FastAPI application can be imported without errors.",
+              "commands": ["cd ~/ai-knowledge-assistant && python -c \"from app.main import app; print('FastAPI app loaded:', app.title)\""],
+              "files_to_create": [],
+              "expected_result": "Output: FastAPI app loaded: AI Knowledge Assistant"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/main.py exists",
+              "python -c 'from app.main import app; print(app.title)' prints 'AI Knowledge Assistant'"
+            ],
+            "possible_issues": ["ImportError from any route module"],
+            "fixes": ["Run each route import individually to find the failing module: python -c 'from app.api.routes.chat import router'"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "All 4 route files exist",
+          "app/main.py exists",
+          "python -c 'from app.main import app' runs without error",
+          "app.routes shows /api/v1/health, /api/v1/chat, /api/v1/ingest, /api/v1/documents"
+        ],
+        "possible_issues": ["ModuleNotFoundError when importing routes"],
+        "fixes": ["Verify all __init__.py files exist in app/api/ and app/api/routes/"]
+      }
+    },
+    {
+      "task_id": "T11",
+      "task_name": "Background Workers / Queues",
+      "objective": "Implement a background task utility for async document processing that does not block the API response.",
+      "subtasks": [
+        {
+          "subtask_id": "T11-S01",
+          "title": "Create background task worker",
+          "purpose": "Provide a reusable background task runner using FastAPI's built-in BackgroundTasks for non-blocking operations.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/workers/ingest_worker.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/workers/ingest_worker.py",
+                  "content": "from typing import List\nfrom app.core.logging import get_logger\nfrom app.services.document_processor import DocumentChunk\nfrom app.services.embedding_service import get_embedding_service\nfrom app.db.qdrant_client import get_qdrant_db\n\nlogger = get_logger(__name__)\n\n\ndef run_embedding_and_store(chunks: List[DocumentChunk], filename: str) -> None:\n    \"\"\"Run embedding generation and vector storage as a background task.\"\"\"\n    try:\n        logger.info(\"background_ingest_start\", filename=filename, chunk_count=len(chunks))\n        embedding_service = get_embedding_service()\n        texts = [c.text for c in chunks]\n        embeddings = embedding_service.embed_texts(texts)\n        db = get_qdrant_db()\n        chunk_dicts = [\n            {\n                \"chunk_id\": c.chunk_id,\n                \"text\": c.text,\n                \"document_id\": c.document_id,\n                \"filename\": c.filename,\n                \"chunk_index\": c.chunk_index\n            }\n            for c in chunks\n        ]\n        db.upsert_chunks(chunk_dicts, embeddings)\n        logger.info(\"background_ingest_complete\", filename=filename, chunk_count=len(chunks))\n    except Exception as e:\n        logger.error(\"background_ingest_failed\", filename=filename, error=str(e))\n"
+                }
+              ],
+              "expected_result": "File app/workers/ingest_worker.py exists with run_embedding_and_store function."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/workers/ingest_worker.py exists",
+              "python -c 'from app.workers.ingest_worker import run_embedding_and_store; print(\"ok\")' runs without ImportError"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "app/workers/ingest_worker.py exists and imports successfully"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T12",
+      "task_name": "Testing Setup",
+      "objective": "Create the full test suite with unit tests and integration tests for all core components.",
+      "subtasks": [
+        {
+          "subtask_id": "T12-S01",
+          "title": "Create pytest configuration",
+          "purpose": "Configure pytest to discover tests, set async mode, and define test fixtures.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file pytest.ini at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/pytest.ini",
+                  "content": "[pytest]\ntestpaths = tests\nasyncio_mode = auto\npython_files = test_*.py\npython_classes = Test*\npython_functions = test_*\naddopts = --tb=short -v\n"
+                }
+              ],
+              "expected_result": "File pytest.ini exists at project root."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create the file tests/conftest.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/tests/conftest.py",
+                  "content": "import pytest\nfrom httpx import AsyncClient, ASGITransport\nfrom unittest.mock import MagicMock, patch\nfrom app.main import app\n\n\n@pytest.fixture\nasync def client():\n    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:\n        yield ac\n\n\n@pytest.fixture\ndef mock_embedding_service():\n    with patch(\"app.services.embedding_service.get_embedding_service\") as mock:\n        service = MagicMock()\n        service.embed_query.return_value = [0.1] * 384\n        service.embed_texts.return_value = [[0.1] * 384]\n        mock.return_value = service\n        yield service\n\n\n@pytest.fixture\ndef mock_qdrant_db():\n    with patch(\"app.db.qdrant_client.get_qdrant_db\") as mock:\n        db = MagicMock()\n        db.is_connected.return_value = True\n        db.search.return_value = [\n            {\"text\": \"Sample context text.\", \"filename\": \"test.pdf\", \"chunk_index\": 0, \"document_id\": \"doc-1\", \"score\": 0.95}\n        ]\n        mock.return_value = db\n        yield db\n\n\n@pytest.fixture\ndef mock_llm_service():\n    with patch(\"app.services.llm_service.get_llm_service\") as mock:\n        service = MagicMock()\n        service.generate_answer.return_value = \"This is a test answer.\"\n        mock.return_value = service\n        yield service\n"
+                }
+              ],
+              "expected_result": "File tests/conftest.py exists with client and mock fixtures."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "pytest.ini exists at project root",
+              "tests/conftest.py exists",
+              "python -c 'import pytest' runs without error"
+            ],
+            "possible_issues": ["pytest-asyncio version mismatch"],
+            "fixes": ["Run: pip install pytest-asyncio==0.23.5"]
+          }
+        },
+        {
+          "subtask_id": "T12-S02",
+          "title": "Create unit tests for document processor",
+          "purpose": "Test the DocumentProcessor class methods in isolation.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file tests/unit/test_document_processor.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/tests/unit/test_document_processor.py",
+                  "content": "import pytest\nimport tempfile\nimport os\nfrom app.services.document_processor import DocumentProcessor\nfrom app.core.exceptions import DocumentIngestionError\n\n\n@pytest.fixture\ndef processor():\n    return DocumentProcessor()\n\n\ndef test_split_into_chunks_basic(processor):\n    text = \" \".join([\"word\"] * 1000)\n    chunks = processor.split_into_chunks(text)\n    assert len(chunks) > 1\n    for chunk in chunks:\n        assert len(chunk.split()) <= processor.chunk_size\n\n\ndef test_split_into_chunks_empty_text(processor):\n    chunks = processor.split_into_chunks(\"\")\n    assert chunks == []\n\n\ndef test_split_into_chunks_short_text(processor):\n    text = \"This is a short document.\"\n    chunks = processor.split_into_chunks(text)\n    assert len(chunks) == 1\n    assert chunks[0] == text\n\n\ndef test_extract_text_from_txt(processor):\n    with tempfile.NamedTemporaryFile(mode=\"w\", suffix=\".txt\", delete=False) as f:\n        f.write(\"Hello world this is a test document.\")\n        tmp_path = f.name\n    try:\n        text = processor.extract_text(tmp_path)\n        assert \"Hello world\" in text\n    finally:\n        os.remove(tmp_path)\n\n\ndef test_extract_text_unsupported_format(processor):\n    with tempfile.NamedTemporaryFile(suffix=\".xyz\", delete=False) as f:\n        f.write(b\"data\")\n        tmp_path = f.name\n    try:\n        with pytest.raises(DocumentIngestionError):\n            processor.extract_text(tmp_path)\n    finally:\n        os.remove(tmp_path)\n\n\ndef test_process_document_returns_chunks(processor):\n    with tempfile.NamedTemporaryFile(mode=\"w\", suffix=\".txt\", delete=False) as f:\n        f.write(\" \".join([\"word\"] * 600))\n        tmp_path = f.name\n    try:\n        chunks = processor.process_document(tmp_path, \"test.txt\")\n        assert len(chunks) >= 1\n        for chunk in chunks:\n            assert chunk.text\n            assert chunk.document_id\n            assert chunk.filename == \"test.txt\"\n    finally:\n        os.remove(tmp_path)\n"
+                }
+              ],
+              "expected_result": "File tests/unit/test_document_processor.py exists with 6 test functions."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "tests/unit/test_document_processor.py exists",
+              "cd ~/ai-knowledge-assistant && pytest tests/unit/test_document_processor.py -v passes all 6 tests"
+            ],
+            "possible_issues": ["Tests fail due to chunk_size default not matching"],
+            "fixes": ["Ensure .env has CHUNK_SIZE=512 and CHUNK_OVERLAP=64"]
+          }
+        },
+        {
+          "subtask_id": "T12-S03",
+          "title": "Create integration tests for API endpoints",
+          "purpose": "Test the /health, /chat, and /ingest endpoints with mocked dependencies.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file tests/integration/test_api.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/tests/integration/test_api.py",
+                  "content": "import pytest\nfrom unittest.mock import patch, MagicMock\n\n\n@pytest.mark.asyncio\nasync def test_health_check(client, mock_qdrant_db):\n    response = await client.get(\"/api/v1/health\")\n    assert response.status_code == 200\n    data = response.json()\n    assert data[\"qdrant_connected\"] is True\n    assert \"version\" in data\n\n\n@pytest.mark.asyncio\nasync def test_chat_returns_answer(client, mock_embedding_service, mock_qdrant_db, mock_llm_service):\n    response = await client.post(\"/api/v1/chat\", json={\"query\": \"What is the expense policy?\"})\n    assert response.status_code == 200\n    data = response.json()\n    assert \"answer\" in data\n    assert data[\"answer\"] == \"This is a test answer.\"\n    assert \"sources\" in data\n    assert \"session_id\" in data\n\n\n@pytest.mark.asyncio\nasync def test_chat_maintains_session(client, mock_embedding_service, mock_qdrant_db, mock_llm_service):\n    first = await client.post(\"/api/v1/chat\", json={\"query\": \"First question\"})\n    assert first.status_code == 200\n    session_id = first.json()[\"session_id\"]\n    second = await client.post(\"/api/v1/chat\", json={\"query\": \"Follow up\", \"session_id\": session_id})\n    assert second.status_code == 200\n    assert second.json()[\"session_id\"] == session_id\n\n\n@pytest.mark.asyncio\nasync def test_chat_empty_query_rejected(client):\n    response = await client.post(\"/api/v1/chat\", json={\"query\": \"\"})\n    assert response.status_code == 422\n\n\n@pytest.mark.asyncio\nasync def test_list_documents(client, mock_qdrant_db):\n    mock_qdrant_db.list_documents.return_value = [\n        {\"document_id\": \"doc-1\", \"filename\": \"manual.pdf\"}\n    ]\n    response = await client.get(\"/api/v1/documents\")\n    assert response.status_code == 200\n    data = response.json()\n    assert data[\"total\"] == 1\n    assert data[\"documents\"][0][\"document_id\"] == \"doc-1\"\n\n\n@pytest.mark.asyncio\nasync def test_delete_document(client, mock_qdrant_db):\n    response = await client.delete(\"/api/v1/documents/doc-1\")\n    assert response.status_code == 200\n    data = response.json()\n    assert data[\"document_id\"] == \"doc-1\"\n"
+                }
+              ],
+              "expected_result": "File tests/integration/test_api.py exists with 6 test functions."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "tests/integration/test_api.py exists",
+              "cd ~/ai-knowledge-assistant && pytest tests/integration/test_api.py -v passes all 6 tests"
+            ],
+            "possible_issues": ["AsyncClient import error"],
+            "fixes": ["Run: pip install httpx==0.27.0"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "pytest.ini exists",
+          "tests/conftest.py exists",
+          "tests/unit/test_document_processor.py exists",
+          "tests/integration/test_api.py exists",
+          "cd ~/ai-knowledge-assistant && pytest runs and shows all tests passing"
+        ],
+        "possible_issues": ["Test discovery fails"],
+        "fixes": ["Run: pytest --collect-only to see which tests are found. Ensure testpaths = tests is in pytest.ini"]
+      }
+    },
+    {
+      "task_id": "T13",
+      "task_name": "Local Run Verification",
+      "objective": "Start all services locally and verify the application responds correctly to API calls.",
+      "subtasks": [
+        {
+          "subtask_id": "T13-S01",
+          "title": "Start the application and verify all endpoints",
+          "purpose": "Confirm the full stack (Qdrant + FastAPI) runs locally and the API responds correctly.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Ensure Qdrant is running.",
+              "commands": ["cd ~/ai-knowledge-assistant && docker-compose up -d qdrant && sleep 5"],
+              "files_to_create": [],
+              "expected_result": "Qdrant container is running. curl http://localhost:6333/healthz returns ok."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Start the FastAPI application using uvicorn in the background. Run this from the project root with the venv active.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant && source venv/bin/activate && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &",
+                "sleep 8"
+              ],
+              "files_to_create": [],
+              "expected_result": "Uvicorn starts. Logs show 'application_ready'. Process runs in background."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Test the /health endpoint.",
+              "commands": ["curl -s http://localhost:8000/api/v1/health | python3 -m json.tool"],
+              "files_to_create": [],
+              "expected_result": "JSON response with status: 'ok', qdrant_connected: true"
+            },
+            {
+              "step_number": "4",
+              "instruction": "Test the OpenAPI documentation endpoint.",
+              "commands": ["curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/docs"],
+              "files_to_create": [],
+              "expected_result": "Returns HTTP 200"
+            },
+            {
+              "step_number": "5",
+              "instruction": "Run the full test suite.",
+              "commands": ["cd ~/ai-knowledge-assistant && source venv/bin/activate && pytest --cov=app tests/ -v"],
+              "files_to_create": [],
+              "expected_result": "All tests pass. Coverage report is displayed."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "curl http://localhost:8000/api/v1/health returns {\"status\": \"ok\", ...}",
+              "curl http://localhost:8000/docs returns HTTP 200",
+              "pytest shows all tests passing"
+            ],
+            "possible_issues": ["Port 8000 already in use"],
+            "fixes": ["Run: sudo lsof -i :8000 | grep LISTEN to find the process, then kill it"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Health endpoint returns status ok",
+          "All pytest tests pass",
+          "No errors in uvicorn startup logs"
+        ],
+        "possible_issues": ["embedding model download takes too long on first run"],
+        "fixes": ["Wait for the model to download. BAAI/bge-small-en is ~130MB. Ensure internet connectivity."]
+      }
+    },
+    {
+      "task_id": "T14",
+      "task_name": "Logging / Error Handling",
+      "objective": "Add a request logging middleware and verify that all error paths produce structured log entries.",
+      "subtasks": [
+        {
+          "subtask_id": "T14-S01",
+          "title": "Create request logging middleware",
+          "purpose": "Log every incoming request and outgoing response with method, path, status code, and duration.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file app/api/middleware/logging_middleware.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/middleware/logging_middleware.py",
+                  "content": "import time\nfrom fastapi import Request, Response\nfrom starlette.middleware.base import BaseHTTPMiddleware\nfrom app.core.logging import get_logger\n\nlogger = get_logger(__name__)\n\n\nclass RequestLoggingMiddleware(BaseHTTPMiddleware):\n    async def dispatch(self, request: Request, call_next) -> Response:\n        start = time.perf_counter()\n        response = await call_next(request)\n        duration_ms = round((time.perf_counter() - start) * 1000, 2)\n        logger.info(\n            \"http_request\",\n            method=request.method,\n            path=request.url.path,\n            status_code=response.status_code,\n            duration_ms=duration_ms,\n        )\n        return response\n"
+                }
+              ],
+              "expected_result": "File app/api/middleware/logging_middleware.py exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Open app/main.py and add the following two lines after the existing 'app.add_middleware(CORSMiddleware...)' block. Add this import at the top of app/main.py after the existing imports: 'from app.api.middleware.logging_middleware import RequestLoggingMiddleware'. Then add this line after the CORSMiddleware block: 'app.add_middleware(RequestLoggingMiddleware)'",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/main.py",
+                  "content": "from fastapi import FastAPI, Request\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.responses import JSONResponse\nfrom contextlib import asynccontextmanager\n\nfrom app.core.config import get_settings\nfrom app.core.logging import setup_logging, get_logger\nfrom app.core.exceptions import KnowledgeAssistantError\nfrom app.api.routes import chat, ingest, documents, health\nfrom app.api.middleware.logging_middleware import RequestLoggingMiddleware\nfrom app.db.qdrant_client import get_qdrant_db\nfrom app.services.embedding_service import get_embedding_service\n\nsettings = get_settings()\nsetup_logging()\nlogger = get_logger(__name__)\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    logger.info(\"application_starting\", version=settings.app_version)\n    try:\n        db = get_qdrant_db()\n        db.ensure_collection_exists()\n        logger.info(\"qdrant_connected\", host=settings.qdrant_host, port=settings.qdrant_port)\n    except Exception as e:\n        logger.error(\"qdrant_connection_failed\", error=str(e))\n    try:\n        get_embedding_service()\n        logger.info(\"embedding_model_loaded\", model=settings.embedding_model_name)\n    except Exception as e:\n        logger.error(\"embedding_model_load_failed\", error=str(e))\n    logger.info(\"application_ready\")\n    yield\n    logger.info(\"application_shutting_down\")\n\n\napp = FastAPI(\n    title=settings.app_name,\n    version=settings.app_version,\n    description=\"RAG-Based Conversational Documentation System\",\n    lifespan=lifespan\n)\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\napp.add_middleware(RequestLoggingMiddleware)\n\n\n@app.exception_handler(KnowledgeAssistantError)\nasync def knowledge_assistant_exception_handler(request: Request, exc: KnowledgeAssistantError):\n    return JSONResponse(\n        status_code=exc.status_code,\n        content={\"detail\": exc.message, \"error_type\": type(exc).__name__}\n    )\n\n\n@app.exception_handler(Exception)\nasync def generic_exception_handler(request: Request, exc: Exception):\n    logger.error(\"unhandled_exception\", error=str(exc), path=str(request.url))\n    return JSONResponse(status_code=500, content={\"detail\": \"An unexpected error occurred.\"})\n\n\napp.include_router(health.router, prefix=\"/api/v1\", tags=[\"Health\"])\napp.include_router(chat.router, prefix=\"/api/v1\", tags=[\"Chat\"])\napp.include_router(ingest.router, prefix=\"/api/v1\", tags=[\"Ingestion\"])\napp.include_router(documents.router, prefix=\"/api/v1\", tags=[\"Documents\"])\n"
+                }
+              ],
+              "expected_result": "app/main.py now contains the RequestLoggingMiddleware import and app.add_middleware(RequestLoggingMiddleware) call."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "File app/api/middleware/logging_middleware.py exists",
+              "app/main.py imports RequestLoggingMiddleware",
+              "python -c 'from app.main import app; print(\"ok\")' runs without error"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Middleware file exists",
+          "app/main.py loads without error after middleware addition",
+          "After restarting uvicorn, each request to /api/v1/health produces a log line with method, path, status_code, duration_ms"
+        ],
+        "possible_issues": ["Middleware order causes issues"],
+        "fixes": ["Ensure RequestLoggingMiddleware is added after CORSMiddleware in app/main.py"]
+      }
+    },
+    {
+      "task_id": "T15",
+      "task_name": "Production Hardening",
+      "objective": "Add rate limiting, input validation, and security headers to prepare the API for production use.",
+      "subtasks": [
+        {
+          "subtask_id": "T15-S01",
+          "title": "Add slowapi rate limiter",
+          "purpose": "Prevent abuse by limiting the number of requests per client IP per minute.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Install the slowapi package.",
+              "commands": ["pip install slowapi==0.1.9"],
+              "files_to_create": [],
+              "expected_result": "slowapi 0.1.9 is installed."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Add slowapi==0.1.9 to requirements.txt. Open requirements.txt and append the following line at the end.",
+              "commands": ["echo 'slowapi==0.1.9' >> ~/ai-knowledge-assistant/requirements.txt"],
+              "files_to_create": [],
+              "expected_result": "requirements.txt contains 'slowapi==0.1.9' as the last line."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Create the file app/api/middleware/rate_limiter.py with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/app/api/middleware/rate_limiter.py",
+                  "content": "from slowapi import Limiter\nfrom slowapi.util import get_remote_address\n\nlimiter = Limiter(key_func=get_remote_address, default_limits=[\"60/minute\"])\n"
+                }
+              ],
+              "expected_result": "File app/api/middleware/rate_limiter.py exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "pip show slowapi returns version 0.1.9",
+              "python -c 'from app.api.middleware.rate_limiter import limiter; print(\"ok\")' runs without error"
+            ],
+            "possible_issues": ["slowapi version conflict with starlette"],
+            "fixes": ["Run: pip install slowapi==0.1.9 starlette==0.36.3 --upgrade"]
+          }
+        },
+        {
+          "subtask_id": "T15-S02",
+          "title": "Create production Gunicorn configuration",
+          "purpose": "Configure Gunicorn with Uvicorn workers for multi-process production deployment.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Install gunicorn.",
+              "commands": ["pip install gunicorn==21.2.0"],
+              "files_to_create": [],
+              "expected_result": "gunicorn 21.2.0 is installed."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create the file gunicorn.conf.py at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/gunicorn.conf.py",
+                  "content": "import multiprocessing\n\nbind = \"0.0.0.0:8000\"\nworkers = min(4, multiprocessing.cpu_count() * 2 + 1)\nworker_class = \"uvicorn.workers.UvicornWorker\"\ntimeout = 120\nkeepalive = 5\nmax_requests = 1000\nmax_requests_jitter = 50\naccesslog = \"-\"\nerrorlog = \"-\"\nloglevel = \"info\"\npreload_app = False\n"
+                }
+              ],
+              "expected_result": "File gunicorn.conf.py exists at project root."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "pip show gunicorn returns version 21.2.0",
+              "gunicorn.conf.py exists at project root"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "slowapi is installed",
+          "gunicorn is installed",
+          "gunicorn.conf.py exists",
+          "app/api/middleware/rate_limiter.py exists"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T16",
+      "task_name": "Deployment Preparation",
+      "objective": "Create Dockerfile, complete docker-compose.yml with all services, and a deployment startup script.",
+      "subtasks": [
+        {
+          "subtask_id": "T16-S01",
+          "title": "Create Dockerfile for the FastAPI application",
+          "purpose": "Build a production Docker image for the FastAPI application.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file Dockerfile at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/Dockerfile",
+                  "content": "FROM python:3.11-slim\n\nWORKDIR /app\n\nRUN apt-get update && apt-get install -y \\\n    build-essential \\\n    curl \\\n    poppler-utils \\\n    tesseract-ocr \\\n    && rm -rf /var/lib/apt/lists/*\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --upgrade pip==24.0 \\\n    && pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n\nRUN mkdir -p uploads logs\n\nEXPOSE 8000\n\nCMD [\"gunicorn\", \"app.main:app\", \"-c\", \"gunicorn.conf.py\"]\n"
+                }
+              ],
+              "expected_result": "File Dockerfile exists at project root."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Dockerfile exists at project root",
+              "Dockerfile begins with FROM python:3.11-slim"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T16-S02",
+          "title": "Update docker-compose.yml with all services",
+          "purpose": "Add the FastAPI application service to docker-compose.yml alongside Qdrant.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite docker-compose.yml at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/docker-compose.yml",
+                  "content": "version: '3.8'\n\nservices:\n  qdrant:\n    image: qdrant/qdrant:v1.8.0\n    container_name: qdrant\n    restart: unless-stopped\n    ports:\n      - \"6333:6333\"\n      - \"6334:6334\"\n    volumes:\n      - qdrant_storage:/qdrant/storage\n    environment:\n      - QDRANT__SERVICE__HTTP_PORT=6333\n      - QDRANT__SERVICE__GRPC_PORT=6334\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:6333/healthz\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n\n  api:\n    build:\n      context: .\n      dockerfile: Dockerfile\n    container_name: ai-knowledge-api\n    restart: unless-stopped\n    ports:\n      - \"8000:8000\"\n    env_file:\n      - .env\n    environment:\n      - QDRANT_HOST=qdrant\n      - QDRANT_PORT=6333\n    volumes:\n      - ./uploads:/app/uploads\n      - ./logs:/app/logs\n    depends_on:\n      qdrant:\n        condition: service_healthy\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8000/api/v1/health\"]\n      interval: 15s\n      timeout: 10s\n      retries: 5\n\nvolumes:\n  qdrant_storage:\n"
+                }
+              ],
+              "expected_result": "docker-compose.yml contains both qdrant and api services."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "docker-compose.yml contains 'api' service",
+              "docker-compose.yml contains 'qdrant' service",
+              "docker-compose config runs without error: docker-compose config"
+            ],
+            "possible_issues": ["YAML indentation error"],
+            "fixes": ["Run: docker-compose config to validate YAML. Fix any indentation issues."]
+          }
+        },
+        {
+          "subtask_id": "T16-S03",
+          "title": "Create deployment startup script",
+          "purpose": "Provide a single script that builds and starts the full stack.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file scripts/start.sh at the project root with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/scripts/start.sh",
+                  "content": "#!/bin/bash\nset -e\n\necho \"Starting AI Knowledge Assistant...\"\n\nif [ ! -f .env ]; then\n  echo \"ERROR: .env file not found. Copy .env.example to .env and fill in required values.\"\n  exit 1\nfi\n\necho \"Building Docker images...\"\ndocker-compose build --no-cache\n\necho \"Starting services...\"\ndocker-compose up -d\n\necho \"Waiting for services to be healthy...\"\nsleep 20\n\necho \"Checking health...\"\ncurl -sf http://localhost:8000/api/v1/health | python3 -m json.tool\n\necho \"AI Knowledge Assistant is running.\"\necho \"API: http://localhost:8000\"\necho \"API Docs: http://localhost:8000/docs\"\necho \"Qdrant UI: http://localhost:6333/dashboard\"\n"
+                }
+              ],
+              "expected_result": "File scripts/start.sh exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Make the startup script executable.",
+              "commands": ["chmod +x ~/ai-knowledge-assistant/scripts/start.sh"],
+              "files_to_create": [],
+              "expected_result": "scripts/start.sh is executable. ls -la scripts/start.sh shows -rwxr-xr-x permissions."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Build the Docker image to verify the Dockerfile is correct.",
+              "commands": ["cd ~/ai-knowledge-assistant && docker build -t ai-knowledge-assistant:latest ."],
+              "files_to_create": [],
+              "expected_result": "Docker image builds successfully. Final line shows: Successfully tagged ai-knowledge-assistant:latest"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "scripts/start.sh exists and is executable",
+              "docker build completes without errors",
+              "docker images | grep ai-knowledge-assistant shows the image"
+            ],
+            "possible_issues": ["Docker build fails due to pip install timeout inside container"],
+            "fixes": ["Add --timeout 120 to the pip install command in Dockerfile: RUN pip install --no-cache-dir --timeout 120 -r requirements.txt"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Dockerfile exists",
+          "docker-compose.yml has both api and qdrant services",
+          "scripts/start.sh exists and is executable",
+          "docker build succeeds",
+          "docker-compose up -d starts both services",
+          "curl http://localhost:8000/api/v1/health returns {\"status\": \"ok\"}"
+        ],
+        "possible_issues": ["api container fails to connect to qdrant on startup"],
+        "fixes": ["Ensure the docker-compose.yml has 'depends_on: qdrant: condition: service_healthy'. If Qdrant takes longer than expected to start, increase the sleep in scripts/start.sh from 20 to 40 seconds."]
+      }
+    }
+  ]
+}

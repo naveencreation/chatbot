@@ -1,0 +1,1114 @@
+{
+  "project_name": "ai-knowledge-assistant",
+  "python_version": "3.11",
+  "node_version": "20",
+  "description": "This plan restructures the existing project by moving all backend code into a /backend folder, then creates a /frontend folder containing a React sample app and a self-contained embeddable chat widget (chat-widget.js) that can be dropped into any webpage.",
+  "tasks": [
+    {
+      "task_id": "T01",
+      "task_name": "Project Restructuring — Move Backend Into /backend Folder",
+      "objective": "Move all existing backend files into a new 'backend' subfolder without breaking any imports or functionality.",
+      "subtasks": [
+        {
+          "subtask_id": "T01-S01",
+          "title": "Create the backend directory",
+          "purpose": "Create the target folder before moving any files into it.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Navigate to the project root directory.",
+              "commands": ["cd ~/ai-knowledge-assistant"],
+              "files_to_create": [],
+              "expected_result": "Current working directory is ~/ai-knowledge-assistant"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create a new directory named 'backend' inside the project root.",
+              "commands": ["mkdir -p ~/ai-knowledge-assistant/backend"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: ls ~/ai-knowledge-assistant — 'backend' directory appears in the listing"
+            ],
+            "possible_issues": ["Permission denied creating directory"],
+            "fixes": ["Run: sudo chown -R $USER:$USER ~/ai-knowledge-assistant"]
+          }
+        },
+        {
+          "subtask_id": "T01-S02",
+          "title": "Move all backend files into the backend directory",
+          "purpose": "Relocate every backend file and folder into the new /backend directory.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Move the 'app' source folder into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/app ~/ai-knowledge-assistant/backend/app"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/app exists. ~/ai-knowledge-assistant/app no longer exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Move the 'tests' folder into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/tests ~/ai-knowledge-assistant/backend/tests"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/tests exists."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Move the 'uploads' folder into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/uploads ~/ai-knowledge-assistant/backend/uploads"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/uploads exists."
+            },
+            {
+              "step_number": "4",
+              "instruction": "Move the 'logs' folder into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/logs ~/ai-knowledge-assistant/backend/logs"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/logs exists."
+            },
+            {
+              "step_number": "5",
+              "instruction": "Move the 'scripts' folder into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/scripts ~/ai-knowledge-assistant/backend/scripts"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/scripts exists."
+            },
+            {
+              "step_number": "6",
+              "instruction": "Move requirements.txt into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/requirements.txt ~/ai-knowledge-assistant/backend/requirements.txt"],
+              "files_to_create": [],
+              "expected_result": "File ~/ai-knowledge-assistant/backend/requirements.txt exists."
+            },
+            {
+              "step_number": "7",
+              "instruction": "Move .env and .env.example into the backend directory.",
+              "commands": [
+                "mv ~/ai-knowledge-assistant/.env ~/ai-knowledge-assistant/backend/.env",
+                "mv ~/ai-knowledge-assistant/.env.example ~/ai-knowledge-assistant/backend/.env.example"
+              ],
+              "files_to_create": [],
+              "expected_result": "Both .env and .env.example exist inside ~/ai-knowledge-assistant/backend/"
+            },
+            {
+              "step_number": "8",
+              "instruction": "Move pytest.ini into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/pytest.ini ~/ai-knowledge-assistant/backend/pytest.ini"],
+              "files_to_create": [],
+              "expected_result": "File ~/ai-knowledge-assistant/backend/pytest.ini exists."
+            },
+            {
+              "step_number": "9",
+              "instruction": "Move gunicorn.conf.py into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/gunicorn.conf.py ~/ai-knowledge-assistant/backend/gunicorn.conf.py"],
+              "files_to_create": [],
+              "expected_result": "File ~/ai-knowledge-assistant/backend/gunicorn.conf.py exists."
+            },
+            {
+              "step_number": "10",
+              "instruction": "Move the venv directory into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/venv ~/ai-knowledge-assistant/backend/venv"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/backend/venv exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: ls ~/ai-knowledge-assistant/backend — shows: app, tests, uploads, logs, scripts, requirements.txt, .env, pytest.ini, gunicorn.conf.py, venv",
+              "Run: ls ~/ai-knowledge-assistant — should no longer show 'app', 'tests', 'venv', 'requirements.txt'"
+            ],
+            "possible_issues": ["mv fails because source file does not exist"],
+            "fixes": ["Run: ls ~/ai-knowledge-assistant to confirm the file exists before moving it. If it was never created in the original plan, skip that step."]
+          }
+        },
+        {
+          "subtask_id": "T01-S03",
+          "title": "Move Dockerfile and docker-compose.yml into the backend directory",
+          "purpose": "Keep all Docker configuration co-located with the backend service it builds.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Move Dockerfile into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/Dockerfile ~/ai-knowledge-assistant/backend/Dockerfile"],
+              "files_to_create": [],
+              "expected_result": "File ~/ai-knowledge-assistant/backend/Dockerfile exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Move docker-compose.yml into the backend directory.",
+              "commands": ["mv ~/ai-knowledge-assistant/docker-compose.yml ~/ai-knowledge-assistant/backend/docker-compose.yml"],
+              "files_to_create": [],
+              "expected_result": "File ~/ai-knowledge-assistant/backend/docker-compose.yml exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: ls ~/ai-knowledge-assistant/backend | grep -E 'Dockerfile|docker-compose' — both files appear"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T01-S04",
+          "title": "Update .gitignore and README at the project root",
+          "purpose": "Update the root-level .gitignore to account for the new folder structure, and update README to reflect the new layout.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite the root .gitignore file with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/.gitignore",
+                  "content": "# Python\nbackend/venv/\n**/__pycache__/\n**/*.pyc\n**/*.pyo\n\n# Environment\nbackend/.env\nfrontend/.env\nfrontend/.env.local\n\n# Logs\nbackend/logs/\n\n# Uploads\nbackend/uploads/\n\n# Node\nfrontend/node_modules/\nfrontend/dist/\nfrontend/build/\n\n# Testing\n.pytest_cache/\n.coverage\nhtmlcov/\n\n# OS\n.DS_Store\n.idea/\n.vscode/\n"
+                }
+              ],
+              "expected_result": "Root .gitignore contains entries for both backend/ and frontend/ paths."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Overwrite the root README.md with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/README.md",
+                  "content": "# AI Knowledge Assistant\n\nA RAG-based conversational documentation system.\n\n## Project Structure\n\n```\nai-knowledge-assistant/\n├── backend/          # FastAPI application, Qdrant, embeddings, LLM\n│   ├── app/\n│   ├── tests/\n│   ├── requirements.txt\n│   ├── Dockerfile\n│   └── docker-compose.yml\n└── frontend/         # React sample app + embeddable chat widget\n    ├── src/\n    ├── public/\n    └── widget/\n```\n\n## Quickstart\n\n### Backend\n```bash\ncd backend\ncp .env.example .env\ndocker-compose up -d\nsource venv/bin/activate\nuvicorn app.main:app --reload\n```\n\n### Frontend\n```bash\ncd frontend\nnpm install\nnpm run dev\n```\n\n### Embed the widget in any page\n```html\n<script>\n  window.KnowledgeWidgetConfig = {\n    apiUrl: \"http://localhost:8000\",\n    title: \"AI Assistant\",\n    primaryColor: \"#1A56DB\"\n  };\n</script>\n<script src=\"/widget/chat-widget.js\"></script>\n```\n"
+                }
+              ],
+              "expected_result": "Root README.md describes the new backend/ and frontend/ folder structure."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Root .gitignore contains 'backend/venv/'",
+              "Root README.md contains 'backend/' and 'frontend/' in the project structure section"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T01-S05",
+          "title": "Verify backend still works after restructuring",
+          "purpose": "Confirm the FastAPI application still imports and starts correctly from its new location inside /backend.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Activate the virtual environment from its new location.",
+              "commands": ["source ~/ai-knowledge-assistant/backend/venv/bin/activate"],
+              "files_to_create": [],
+              "expected_result": "Shell prompt shows (venv). 'which python' returns the backend/venv path."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Navigate into the backend directory and verify the FastAPI app imports correctly.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/backend",
+                "python -c \"from app.main import app; print('Backend OK:', app.title)\""
+              ],
+              "files_to_create": [],
+              "expected_result": "Output: Backend OK: AI Knowledge Assistant"
+            },
+            {
+              "step_number": "3",
+              "instruction": "Run the test suite from inside the backend directory.",
+              "commands": ["cd ~/ai-knowledge-assistant/backend && pytest tests/ -v --tb=short"],
+              "files_to_create": [],
+              "expected_result": "All tests pass. No import errors."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "python -c 'from app.main import app' runs without error from ~/ai-knowledge-assistant/backend",
+              "pytest passes from ~/ai-knowledge-assistant/backend"
+            ],
+            "possible_issues": ["ModuleNotFoundError because Python path is relative to old location"],
+            "fixes": ["Always run backend Python commands from inside ~/ai-knowledge-assistant/backend, not from the project root"]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "~/ai-knowledge-assistant/backend/ exists and contains app/, tests/, requirements.txt, .env, Dockerfile, docker-compose.yml",
+          "~/ai-knowledge-assistant/frontend/ does not exist yet (created in T02)",
+          "Root README.md and .gitignore are updated",
+          "Backend app imports without error from backend/ directory"
+        ],
+        "possible_issues": ["Files missing because they were never created in the original plan"],
+        "fixes": ["Check which files are present with: ls ~/ai-knowledge-assistant before running any mv commands"]
+      }
+    },
+    {
+      "task_id": "T02",
+      "task_name": "Frontend Folder Initialization",
+      "objective": "Create the /frontend directory and initialize a React + Vite project with all required dependencies.",
+      "subtasks": [
+        {
+          "subtask_id": "T02-S01",
+          "title": "Verify Node.js 20 is installed",
+          "purpose": "Confirm that Node.js 20 and npm are available before creating the frontend project.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Check the currently installed Node.js version.",
+              "commands": ["node --version"],
+              "files_to_create": [],
+              "expected_result": "Output shows v20.x.x"
+            },
+            {
+              "step_number": "2",
+              "instruction": "If Node.js 20 is not installed, install it using the NodeSource setup script.",
+              "commands": [
+                "curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -",
+                "sudo apt-get install -y nodejs"
+              ],
+              "files_to_create": [],
+              "expected_result": "node --version returns v20.x.x and npm --version returns 10.x.x"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "node --version returns v20.x.x",
+              "npm --version returns 10.x.x or higher"
+            ],
+            "possible_issues": ["node not found in PATH"],
+            "fixes": ["Install Node.js 20 using the NodeSource script above"]
+          }
+        },
+        {
+          "subtask_id": "T02-S02",
+          "title": "Create the React + Vite project",
+          "purpose": "Scaffold a new React application using Vite inside the /frontend directory.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Navigate to the project root.",
+              "commands": ["cd ~/ai-knowledge-assistant"],
+              "files_to_create": [],
+              "expected_result": "Current directory is ~/ai-knowledge-assistant"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create a new React + Vite project named 'frontend'. When prompted, select 'React' as the framework and 'JavaScript' as the variant.",
+              "commands": ["npm create vite@5.2.0 frontend -- --template react"],
+              "files_to_create": [],
+              "expected_result": "Directory ~/ai-knowledge-assistant/frontend is created with a Vite React scaffold including package.json, src/, and public/."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Navigate into the frontend directory.",
+              "commands": ["cd ~/ai-knowledge-assistant/frontend"],
+              "files_to_create": [],
+              "expected_result": "Current directory is ~/ai-knowledge-assistant/frontend"
+            },
+            {
+              "step_number": "4",
+              "instruction": "Install the base Vite scaffold dependencies.",
+              "commands": ["npm install"],
+              "files_to_create": [],
+              "expected_result": "node_modules/ directory is created. No npm errors."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "~/ai-knowledge-assistant/frontend/package.json exists",
+              "~/ai-knowledge-assistant/frontend/node_modules exists",
+              "~/ai-knowledge-assistant/frontend/src/main.jsx exists"
+            ],
+            "possible_issues": ["npm create vite prompts for framework selection and hangs"],
+            "fixes": ["Use the --template flag as shown: npm create vite@5.2.0 frontend -- --template react to skip all prompts"]
+          }
+        },
+        {
+          "subtask_id": "T02-S03",
+          "title": "Install frontend dependencies",
+          "purpose": "Install all additional npm packages needed by the sample frontend app.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Navigate into the frontend directory.",
+              "commands": ["cd ~/ai-knowledge-assistant/frontend"],
+              "files_to_create": [],
+              "expected_result": "Current directory is ~/ai-knowledge-assistant/frontend"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Install all additional dependencies with exact versions.",
+              "commands": [
+                "npm install axios@1.6.8 react-markdown@9.0.1 react-syntax-highlighter@15.5.0 uuid@9.0.1 lucide-react@0.383.0"
+              ],
+              "files_to_create": [],
+              "expected_result": "All packages install successfully. package.json lists all five packages under dependencies."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Install Tailwind CSS and its peer dependencies.",
+              "commands": [
+                "npm install -D tailwindcss@3.4.3 postcss@8.4.38 autoprefixer@10.4.19",
+                "npx tailwindcss init -p"
+              ],
+              "files_to_create": [],
+              "expected_result": "tailwind.config.js and postcss.config.js are created in the frontend directory."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: cat package.json — confirms axios, react-markdown, uuid, lucide-react are listed",
+              "Run: ls frontend/ — shows tailwind.config.js and postcss.config.js"
+            ],
+            "possible_issues": ["tailwindcss init fails with ENOENT"],
+            "fixes": ["Run: npx tailwindcss@3.4.3 init -p"]
+          }
+        },
+        {
+          "subtask_id": "T02-S04",
+          "title": "Configure Tailwind CSS",
+          "purpose": "Configure Tailwind to scan all frontend source files so unused classes are purged in production builds.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite tailwind.config.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/tailwind.config.js",
+                  "content": "/** @type {import('tailwindcss').Config} */\nexport default {\n  content: [\n    \"./index.html\",\n    \"./src/**/*.{js,ts,jsx,tsx}\",\n  ],\n  theme: {\n    extend: {\n      colors: {\n        brand: {\n          50:  '#eff6ff',\n          100: '#dbeafe',\n          200: '#bfdbfe',\n          500: '#3b82f6',\n          600: '#1A56DB',\n          700: '#1d4ed8',\n          900: '#111827',\n        }\n      },\n      fontFamily: {\n        sans: ['DM Sans', 'system-ui', 'sans-serif'],\n        mono: ['JetBrains Mono', 'monospace'],\n      }\n    },\n  },\n  plugins: [],\n}\n"
+                }
+              ],
+              "expected_result": "tailwind.config.js contains the content array pointing to ./src/**/*.{js,ts,jsx,tsx}"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Overwrite src/index.css with the following exact content to import Tailwind directives and Google Fonts.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/index.css",
+                  "content": "@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n\n@layer base {\n  * {\n    box-sizing: border-box;\n  }\n  body {\n    font-family: 'DM Sans', system-ui, sans-serif;\n    background-color: #f8fafc;\n    color: #111827;\n  }\n}\n"
+                }
+              ],
+              "expected_result": "src/index.css contains @tailwind base, @tailwind components, @tailwind utilities."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "tailwind.config.js content array includes './src/**/*.{js,ts,jsx,tsx}'",
+              "src/index.css contains all three @tailwind directives"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T02-S05",
+          "title": "Create frontend environment file",
+          "purpose": "Define the API base URL as an environment variable so the frontend knows where the backend is running.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file .env.local inside the frontend directory with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/.env.local",
+                  "content": "VITE_API_BASE_URL=http://localhost:8000\nVITE_WIDGET_TITLE=AI Knowledge Assistant\nVITE_WIDGET_PRIMARY_COLOR=#1A56DB\n"
+                }
+              ],
+              "expected_result": "File frontend/.env.local exists with VITE_API_BASE_URL set to http://localhost:8000"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/.env.local exists",
+              "frontend/.env.local contains VITE_API_BASE_URL"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T02-S06",
+          "title": "Create frontend folder structure",
+          "purpose": "Create all subdirectories needed by the React app before any component files are written.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create all required subdirectories inside frontend/src.",
+              "commands": [
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/components/widget",
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/components/demo",
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/hooks",
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/api",
+                "mkdir -p ~/ai-knowledge-assistant/frontend/src/utils",
+                "mkdir -p ~/ai-knowledge-assistant/frontend/widget"
+              ],
+              "files_to_create": [],
+              "expected_result": "All directories listed above exist under ~/ai-knowledge-assistant/frontend/"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "Run: find ~/ai-knowledge-assistant/frontend/src -type d | sort — shows all listed directories"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "frontend/ directory exists with package.json",
+          "node_modules/ exists inside frontend/",
+          "tailwind.config.js exists",
+          "postcss.config.js exists",
+          "src/index.css contains @tailwind directives",
+          "frontend/.env.local exists with VITE_API_BASE_URL"
+        ],
+        "possible_issues": ["npm install fails due to Node version mismatch"],
+        "fixes": ["Ensure Node.js 20 is active: node --version. If not, install it using the NodeSource script in T02-S01"]
+      }
+    },
+    {
+      "task_id": "T03",
+      "task_name": "API Client Implementation",
+      "objective": "Create the axios-based API client that the React app uses to talk to the FastAPI backend.",
+      "subtasks": [
+        {
+          "subtask_id": "T03-S01",
+          "title": "Create the API client module",
+          "purpose": "Centralize all backend HTTP calls in one file so every component uses the same base URL, timeout, and error handling.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/api/client.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/api/client.js",
+                  "content": "import axios from 'axios';\n\nconst API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';\n\nconst apiClient = axios.create({\n  baseURL: API_BASE_URL,\n  timeout: 30000,\n  headers: {\n    'Content-Type': 'application/json',\n  },\n});\n\napiClient.interceptors.response.use(\n  (response) => response,\n  (error) => {\n    const message =\n      error.response?.data?.detail ||\n      error.message ||\n      'An unexpected error occurred.';\n    return Promise.reject(new Error(message));\n  }\n);\n\nexport default apiClient;\n"
+                }
+              ],
+              "expected_result": "File frontend/src/api/client.js exists."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Create the file frontend/src/api/chat.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/api/chat.js",
+                  "content": "import apiClient from './client';\n\nexport async function sendChatMessage({ query, sessionId }) {\n  const response = await apiClient.post('/api/v1/chat', {\n    query,\n    session_id: sessionId || null,\n  });\n  return response.data;\n}\n\nexport async function fetchDocuments() {\n  const response = await apiClient.get('/api/v1/documents');\n  return response.data;\n}\n\nexport async function deleteDocument(documentId) {\n  const response = await apiClient.delete(`/api/v1/documents/${documentId}`);\n  return response.data;\n}\n\nexport async function ingestDocument(file) {\n  const formData = new FormData();\n  formData.append('file', file);\n  const response = await apiClient.post('/api/v1/ingest', formData, {\n    headers: { 'Content-Type': 'multipart/form-data' },\n  });\n  return response.data;\n}\n\nexport async function checkHealth() {\n  const response = await apiClient.get('/api/v1/health');\n  return response.data;\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/api/chat.js exists with sendChatMessage, fetchDocuments, deleteDocument, ingestDocument, and checkHealth functions."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/api/client.js exists",
+              "frontend/src/api/chat.js exists",
+              "Both files contain no syntax errors — run: node --input-type=module < frontend/src/api/client.js 2>&1 | head -5"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Both API files exist",
+          "client.js uses import.meta.env.VITE_API_BASE_URL as the base URL"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T04",
+      "task_name": "Custom React Hooks",
+      "objective": "Create reusable hooks that manage chat state, session identity, and document uploads.",
+      "subtasks": [
+        {
+          "subtask_id": "T04-S01",
+          "title": "Create useChat hook",
+          "purpose": "Encapsulate all chat logic — message history, session ID, loading state, error state — in a single reusable hook.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/hooks/useChat.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/hooks/useChat.js",
+                  "content": "import { useState, useCallback, useRef } from 'react';\nimport { sendChatMessage } from '../api/chat';\n\nexport function useChat() {\n  const [messages, setMessages] = useState([]);\n  const [sessionId, setSessionId] = useState(\n    () => sessionStorage.getItem('chat_session_id') || null\n  );\n  const [isLoading, setIsLoading] = useState(false);\n  const [error, setError] = useState(null);\n  const abortRef = useRef(null);\n\n  const sendMessage = useCallback(async (query) => {\n    if (!query.trim()) return;\n    setError(null);\n\n    const userMessage = {\n      id: Date.now(),\n      role: 'user',\n      content: query,\n      timestamp: new Date().toISOString(),\n    };\n\n    setMessages((prev) => [...prev, userMessage]);\n    setIsLoading(true);\n\n    try {\n      const data = await sendChatMessage({ query, sessionId });\n\n      if (data.session_id && data.session_id !== sessionId) {\n        setSessionId(data.session_id);\n        sessionStorage.setItem('chat_session_id', data.session_id);\n      }\n\n      const assistantMessage = {\n        id: Date.now() + 1,\n        role: 'assistant',\n        content: data.answer,\n        sources: data.sources || [],\n        timestamp: data.timestamp,\n      };\n\n      setMessages((prev) => [...prev, assistantMessage]);\n    } catch (err) {\n      setError(err.message || 'Failed to get a response. Please try again.');\n    } finally {\n      setIsLoading(false);\n    }\n  }, [sessionId]);\n\n  const clearMessages = useCallback(() => {\n    setMessages([]);\n    setSessionId(null);\n    sessionStorage.removeItem('chat_session_id');\n    setError(null);\n  }, []);\n\n  return { messages, sessionId, isLoading, error, sendMessage, clearMessages };\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/hooks/useChat.js exists with useChat hook."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/hooks/useChat.js exists",
+              "File exports a function named useChat"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T04-S02",
+          "title": "Create useDocuments hook",
+          "purpose": "Encapsulate document listing, uploading, and deletion logic in a single reusable hook.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/hooks/useDocuments.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/hooks/useDocuments.js",
+                  "content": "import { useState, useEffect, useCallback } from 'react';\nimport { fetchDocuments, deleteDocument, ingestDocument } from '../api/chat';\n\nexport function useDocuments() {\n  const [documents, setDocuments] = useState([]);\n  const [total, setTotal] = useState(0);\n  const [isLoading, setIsLoading] = useState(false);\n  const [isUploading, setIsUploading] = useState(false);\n  const [error, setError] = useState(null);\n  const [uploadSuccess, setUploadSuccess] = useState(null);\n\n  const loadDocuments = useCallback(async () => {\n    setIsLoading(true);\n    setError(null);\n    try {\n      const data = await fetchDocuments();\n      setDocuments(data.documents || []);\n      setTotal(data.total || 0);\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setIsLoading(false);\n    }\n  }, []);\n\n  useEffect(() => {\n    loadDocuments();\n  }, [loadDocuments]);\n\n  const uploadDocument = useCallback(async (file) => {\n    setIsUploading(true);\n    setError(null);\n    setUploadSuccess(null);\n    try {\n      const data = await ingestDocument(file);\n      setUploadSuccess(data.message);\n      await loadDocuments();\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setIsUploading(false);\n    }\n  }, [loadDocuments]);\n\n  const removeDocument = useCallback(async (documentId) => {\n    setError(null);\n    try {\n      await deleteDocument(documentId);\n      setDocuments((prev) => prev.filter((d) => d.document_id !== documentId));\n      setTotal((prev) => prev - 1);\n    } catch (err) {\n      setError(err.message);\n    }\n  }, []);\n\n  return {\n    documents,\n    total,\n    isLoading,\n    isUploading,\n    error,\n    uploadSuccess,\n    uploadDocument,\n    removeDocument,\n    reload: loadDocuments,\n  };\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/hooks/useDocuments.js exists with useDocuments hook."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/hooks/useDocuments.js exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "frontend/src/hooks/useChat.js exists",
+          "frontend/src/hooks/useDocuments.js exists"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T05",
+      "task_name": "Chat Widget Component Implementation",
+      "objective": "Build the self-contained embeddable chat widget as both a React component and a standalone JS file.",
+      "subtasks": [
+        {
+          "subtask_id": "T05-S01",
+          "title": "Create ChatMessage component",
+          "purpose": "Render a single chat message bubble — either user or assistant — with source references below assistant messages.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/widget/ChatMessage.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/widget/ChatMessage.jsx",
+                  "content": "import React from 'react';\nimport { FileText, ExternalLink } from 'lucide-react';\n\nfunction TypingDots() {\n  return (\n    <div className=\"flex items-center gap-1 py-1\">\n      {[0, 1, 2].map((i) => (\n        <span\n          key={i}\n          className=\"block w-2 h-2 rounded-full bg-brand-600 opacity-60\"\n          style={{\n            animation: 'bounce 1.2s infinite',\n            animationDelay: `${i * 0.2}s`,\n          }}\n        />\n      ))}\n    </div>\n  );\n}\n\nexport default function ChatMessage({ message, isTyping }) {\n  const isUser = message?.role === 'user';\n\n  if (isTyping) {\n    return (\n      <div className=\"flex justify-start mb-3\">\n        <div className=\"max-w-[80%] rounded-2xl rounded-tl-sm px-4 py-3 bg-white border border-gray-100 shadow-sm\">\n          <TypingDots />\n        </div>\n      </div>\n    );\n  }\n\n  return (\n    <div className={`flex mb-3 ${isUser ? 'justify-end' : 'justify-start'}`}>\n      <div\n        className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${\n          isUser\n            ? 'bg-brand-600 text-white rounded-tr-sm'\n            : 'bg-white text-gray-800 border border-gray-100 shadow-sm rounded-tl-sm'\n        }`}\n      >\n        <p className=\"whitespace-pre-wrap\">{message.content}</p>\n\n        {!isUser && message.sources && message.sources.length > 0 && (\n          <div className=\"mt-3 pt-3 border-t border-gray-100\">\n            <p className=\"text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2\">Sources</p>\n            <div className=\"flex flex-col gap-1.5\">\n              {message.sources.map((source, idx) => (\n                <div\n                  key={idx}\n                  className=\"flex items-start gap-2 text-xs text-gray-500 bg-gray-50 rounded-lg px-2 py-1.5\"\n                >\n                  <FileText className=\"w-3 h-3 mt-0.5 text-brand-600 flex-shrink-0\" />\n                  <span className=\"truncate\">\n                    <span className=\"font-medium text-gray-700\">{source.document_name}</span>\n                    {' — chunk '}{source.chunk_index}\n                    {' ('}{Math.round(source.score * 100)}{'% match)'}\n                  </span>\n                </div>\n              ))}\n            </div>\n          </div>\n        )}\n      </div>\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/widget/ChatMessage.jsx exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/widget/ChatMessage.jsx exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T05-S02",
+          "title": "Create ChatInput component",
+          "purpose": "Render the text input bar at the bottom of the chat window with a send button and keyboard submit support.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/widget/ChatInput.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/widget/ChatInput.jsx",
+                  "content": "import React, { useState, useRef } from 'react';\nimport { Send } from 'lucide-react';\n\nexport default function ChatInput({ onSend, isLoading, placeholder }) {\n  const [value, setValue] = useState('');\n  const textareaRef = useRef(null);\n\n  const handleSend = () => {\n    const trimmed = value.trim();\n    if (!trimmed || isLoading) return;\n    onSend(trimmed);\n    setValue('');\n    if (textareaRef.current) {\n      textareaRef.current.style.height = 'auto';\n    }\n  };\n\n  const handleKeyDown = (e) => {\n    if (e.key === 'Enter' && !e.shiftKey) {\n      e.preventDefault();\n      handleSend();\n    }\n  };\n\n  const handleChange = (e) => {\n    setValue(e.target.value);\n    const el = textareaRef.current;\n    if (el) {\n      el.style.height = 'auto';\n      el.style.height = `${Math.min(el.scrollHeight, 120)}px`;\n    }\n  };\n\n  return (\n    <div className=\"flex items-end gap-2 px-3 py-3 border-t border-gray-100 bg-white\">\n      <textarea\n        ref={textareaRef}\n        rows={1}\n        value={value}\n        onChange={handleChange}\n        onKeyDown={handleKeyDown}\n        placeholder={placeholder || 'Ask a question...'}\n        disabled={isLoading}\n        className=\"flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent disabled:opacity-50 transition-all\"\n        style={{ minHeight: '42px', maxHeight: '120px' }}\n      />\n      <button\n        onClick={handleSend}\n        disabled={!value.trim() || isLoading}\n        className=\"flex-shrink-0 w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors\"\n        aria-label=\"Send message\"\n      >\n        <Send className=\"w-4 h-4\" />\n      </button>\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/widget/ChatInput.jsx exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/widget/ChatInput.jsx exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T05-S03",
+          "title": "Create ChatWindow component",
+          "purpose": "Render the full chat window with header, scrollable message list, error banner, and input bar.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/widget/ChatWindow.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/widget/ChatWindow.jsx",
+                  "content": "import React, { useEffect, useRef } from 'react';\nimport { X, Trash2, BookOpen } from 'lucide-react';\nimport ChatMessage from './ChatMessage';\nimport ChatInput from './ChatInput';\n\nexport default function ChatWindow({ messages, isLoading, error, onSend, onClose, onClear, title }) {\n  const bottomRef = useRef(null);\n\n  useEffect(() => {\n    if (bottomRef.current) {\n      bottomRef.current.scrollIntoView({ behavior: 'smooth' });\n    }\n  }, [messages, isLoading]);\n\n  return (\n    <div\n      className=\"flex flex-col bg-gray-50 rounded-2xl shadow-2xl overflow-hidden\"\n      style={{ width: '380px', height: '560px' }}\n    >\n      {/* Header */}\n      <div className=\"flex items-center justify-between px-4 py-3.5 bg-brand-600\">\n        <div className=\"flex items-center gap-2.5\">\n          <div className=\"w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center\">\n            <BookOpen className=\"w-4 h-4 text-white\" />\n          </div>\n          <div>\n            <p className=\"text-sm font-semibold text-white leading-tight\">{title || 'AI Assistant'}</p>\n            <p className=\"text-xs text-blue-200\">Powered by RAG</p>\n          </div>\n        </div>\n        <div className=\"flex items-center gap-1\">\n          <button\n            onClick={onClear}\n            className=\"p-1.5 rounded-lg hover:bg-white/20 text-white/70 hover:text-white transition-colors\"\n            title=\"Clear conversation\"\n            aria-label=\"Clear conversation\"\n          >\n            <Trash2 className=\"w-4 h-4\" />\n          </button>\n          <button\n            onClick={onClose}\n            className=\"p-1.5 rounded-lg hover:bg-white/20 text-white/70 hover:text-white transition-colors\"\n            title=\"Close chat\"\n            aria-label=\"Close chat\"\n          >\n            <X className=\"w-4 h-4\" />\n          </button>\n        </div>\n      </div>\n\n      {/* Messages */}\n      <div className=\"flex-1 overflow-y-auto px-3 py-4 space-y-1\">\n        {messages.length === 0 && !isLoading && (\n          <div className=\"flex flex-col items-center justify-center h-full text-center px-6\">\n            <div className=\"w-12 h-12 rounded-2xl bg-brand-100 flex items-center justify-center mb-3\">\n              <BookOpen className=\"w-6 h-6 text-brand-600\" />\n            </div>\n            <p className=\"text-sm font-medium text-gray-700\">Ask me anything</p>\n            <p className=\"text-xs text-gray-400 mt-1\">I'll search through the knowledge base and find relevant answers for you.</p>\n          </div>\n        )}\n\n        {messages.map((msg) => (\n          <ChatMessage key={msg.id} message={msg} />\n        ))}\n\n        {isLoading && <ChatMessage isTyping />}\n\n        {error && (\n          <div className=\"mx-1 px-3 py-2.5 rounded-xl bg-red-50 border border-red-100 text-xs text-red-600\">\n            {error}\n          </div>\n        )}\n\n        <div ref={bottomRef} />\n      </div>\n\n      {/* Input */}\n      <ChatInput onSend={onSend} isLoading={isLoading} />\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/widget/ChatWindow.jsx exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/widget/ChatWindow.jsx exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T05-S04",
+          "title": "Create ChatWidget root component",
+          "purpose": "Create the top-level widget component that renders the floating badge button and toggles the ChatWindow open and closed.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/widget/ChatWidget.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/widget/ChatWidget.jsx",
+                  "content": "import React, { useState } from 'react';\nimport { MessageCircle, X } from 'lucide-react';\nimport ChatWindow from './ChatWindow';\nimport { useChat } from '../../hooks/useChat';\n\nexport default function ChatWidget({ title, position }) {\n  const [isOpen, setIsOpen] = useState(false);\n  const { messages, isLoading, error, sendMessage, clearMessages } = useChat();\n\n  const positionClasses = position === 'bottom-left'\n    ? 'bottom-6 left-6'\n    : 'bottom-6 right-6';\n\n  return (\n    <div className={`fixed ${positionClasses} z-50 flex flex-col items-end gap-3`}>\n      {/* Chat Window */}\n      {isOpen && (\n        <div\n          className=\"mb-1\"\n          style={{\n            animation: 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',\n          }}\n        >\n          <ChatWindow\n            messages={messages}\n            isLoading={isLoading}\n            error={error}\n            onSend={sendMessage}\n            onClose={() => setIsOpen(false)}\n            onClear={clearMessages}\n            title={title}\n          />\n        </div>\n      )}\n\n      {/* Badge Button */}\n      <button\n        onClick={() => setIsOpen((prev) => !prev)}\n        className=\"w-14 h-14 rounded-full bg-brand-600 text-white shadow-lg hover:bg-brand-700 hover:shadow-xl active:scale-95 transition-all flex items-center justify-center\"\n        aria-label={isOpen ? 'Close chat' : 'Open chat'}\n      >\n        {isOpen\n          ? <X className=\"w-6 h-6\" />\n          : <MessageCircle className=\"w-6 h-6\" />}\n      </button>\n\n      <style>{`\n        @keyframes slideUp {\n          from { opacity: 0; transform: translateY(16px) scale(0.97); }\n          to   { opacity: 1; transform: translateY(0)   scale(1); }\n        }\n        @keyframes bounce {\n          0%, 80%, 100% { transform: scaleY(1); }\n          40% { transform: scaleY(1.4); }\n        }\n      `}</style>\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/widget/ChatWidget.jsx exists with the floating badge and ChatWindow toggle logic."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/widget/ChatWidget.jsx exists",
+              "File imports ChatWindow and useChat",
+              "File exports a default React component named ChatWidget"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "ChatMessage.jsx exists",
+          "ChatInput.jsx exists",
+          "ChatWindow.jsx exists",
+          "ChatWidget.jsx exists",
+          "All four files are inside frontend/src/components/widget/"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T06",
+      "task_name": "Sample Frontend Demo App Implementation",
+      "objective": "Build the full sample React demo application that showcases the chat widget and includes a document management panel.",
+      "subtasks": [
+        {
+          "subtask_id": "T06-S01",
+          "title": "Create DocumentManager demo component",
+          "purpose": "Build the document upload and management panel that allows users to upload PDFs and view/delete indexed documents.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/demo/DocumentManager.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/demo/DocumentManager.jsx",
+                  "content": "import React, { useRef } from 'react';\nimport { Upload, Trash2, FileText, RefreshCw, CheckCircle, AlertCircle, Loader } from 'lucide-react';\nimport { useDocuments } from '../../hooks/useDocuments';\n\nexport default function DocumentManager() {\n  const { documents, total, isLoading, isUploading, error, uploadSuccess, uploadDocument, removeDocument, reload } = useDocuments();\n  const fileInputRef = useRef(null);\n\n  const handleFileChange = async (e) => {\n    const file = e.target.files?.[0];\n    if (!file) return;\n    await uploadDocument(file);\n    e.target.value = '';\n  };\n\n  return (\n    <div className=\"bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden\">\n      {/* Header */}\n      <div className=\"flex items-center justify-between px-5 py-4 border-b border-gray-100\">\n        <div>\n          <h2 className=\"text-sm font-semibold text-gray-900\">Knowledge Base</h2>\n          <p className=\"text-xs text-gray-400 mt-0.5\">{total} document{total !== 1 ? 's' : ''} indexed</p>\n        </div>\n        <div className=\"flex items-center gap-2\">\n          <button\n            onClick={reload}\n            disabled={isLoading}\n            className=\"p-2 rounded-lg hover:bg-gray-50 text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-40\"\n            aria-label=\"Refresh documents\"\n          >\n            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />\n          </button>\n          <button\n            onClick={() => fileInputRef.current?.click()}\n            disabled={isUploading}\n            className=\"flex items-center gap-2 px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-medium hover:bg-brand-700 transition-colors disabled:opacity-50\"\n          >\n            {isUploading\n              ? <Loader className=\"w-3.5 h-3.5 animate-spin\" />\n              : <Upload className=\"w-3.5 h-3.5\" />}\n            {isUploading ? 'Uploading...' : 'Upload'}\n          </button>\n          <input\n            ref={fileInputRef}\n            type=\"file\"\n            accept=\".pdf,.txt,.md,.html\"\n            onChange={handleFileChange}\n            className=\"hidden\"\n          />\n        </div>\n      </div>\n\n      {/* Feedback banners */}\n      {uploadSuccess && (\n        <div className=\"flex items-center gap-2 mx-4 mt-3 px-3 py-2 bg-green-50 border border-green-100 rounded-xl text-xs text-green-700\">\n          <CheckCircle className=\"w-3.5 h-3.5 flex-shrink-0\" />\n          {uploadSuccess}\n        </div>\n      )}\n      {error && (\n        <div className=\"flex items-center gap-2 mx-4 mt-3 px-3 py-2 bg-red-50 border border-red-100 rounded-xl text-xs text-red-600\">\n          <AlertCircle className=\"w-3.5 h-3.5 flex-shrink-0\" />\n          {error}\n        </div>\n      )}\n\n      {/* Document list */}\n      <div className=\"divide-y divide-gray-50\">\n        {isLoading && documents.length === 0 && (\n          <div className=\"flex items-center justify-center py-12\">\n            <Loader className=\"w-5 h-5 animate-spin text-brand-600\" />\n          </div>\n        )}\n\n        {!isLoading && documents.length === 0 && (\n          <div className=\"flex flex-col items-center justify-center py-12 text-center px-6\">\n            <FileText className=\"w-8 h-8 text-gray-200 mb-2\" />\n            <p className=\"text-sm text-gray-400\">No documents yet.</p>\n            <p className=\"text-xs text-gray-300 mt-1\">Upload a PDF, TXT, MD or HTML file to get started.</p>\n          </div>\n        )}\n\n        {documents.map((doc) => (\n          <div key={doc.document_id} className=\"flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors group\">\n            <div className=\"w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center flex-shrink-0\">\n              <FileText className=\"w-4 h-4 text-brand-600\" />\n            </div>\n            <div className=\"flex-1 min-w-0\">\n              <p className=\"text-sm font-medium text-gray-800 truncate\">{doc.filename}</p>\n              <p className=\"text-xs text-gray-400 mt-0.5 uppercase tracking-wide\">{doc.file_type}</p>\n            </div>\n            <button\n              onClick={() => removeDocument(doc.document_id)}\n              className=\"p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all\"\n              aria-label={`Delete ${doc.filename}`}\n            >\n              <Trash2 className=\"w-3.5 h-3.5\" />\n            </button>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/demo/DocumentManager.jsx exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/demo/DocumentManager.jsx exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T06-S02",
+          "title": "Create HealthBadge demo component",
+          "purpose": "Build a small status badge that shows whether the backend API is reachable and healthy.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/src/components/demo/HealthBadge.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/components/demo/HealthBadge.jsx",
+                  "content": "import React, { useEffect, useState } from 'react';\nimport { checkHealth } from '../../api/chat';\n\nexport default function HealthBadge() {\n  const [health, setHealth] = useState(null);\n  const [checking, setChecking] = useState(true);\n\n  useEffect(() => {\n    const run = async () => {\n      try {\n        const data = await checkHealth();\n        setHealth(data);\n      } catch {\n        setHealth(null);\n      } finally {\n        setChecking(false);\n      }\n    };\n    run();\n    const interval = setInterval(run, 30000);\n    return () => clearInterval(interval);\n  }, []);\n\n  if (checking) {\n    return (\n      <div className=\"flex items-center gap-1.5 text-xs text-gray-400\">\n        <span className=\"w-2 h-2 rounded-full bg-gray-300 animate-pulse\" />\n        Checking API...\n      </div>\n    );\n  }\n\n  const isOk = health?.status === 'ok';\n\n  return (\n    <div className={`flex items-center gap-1.5 text-xs font-medium ${isOk ? 'text-green-600' : 'text-red-500'}`}>\n      <span className={`w-2 h-2 rounded-full ${isOk ? 'bg-green-500' : 'bg-red-500'}`} />\n      {isOk ? `API v${health.version} — Connected` : 'API Unreachable'}\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/components/demo/HealthBadge.jsx exists."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/components/demo/HealthBadge.jsx exists"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T06-S03",
+          "title": "Create the main App component",
+          "purpose": "Build the main demo page layout that includes the DocumentManager panel, usage instructions, and the ChatWidget.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite frontend/src/App.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/App.jsx",
+                  "content": "import React from 'react';\nimport DocumentManager from './components/demo/DocumentManager';\nimport HealthBadge from './components/demo/HealthBadge';\nimport ChatWidget from './components/widget/ChatWidget';\nimport { BookOpen, Code2, Zap } from 'lucide-react';\n\nexport default function App() {\n  return (\n    <div className=\"min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50\">\n      {/* Top nav */}\n      <header className=\"border-b border-white/60 bg-white/70 backdrop-blur-sm sticky top-0 z-10\">\n        <div className=\"max-w-5xl mx-auto px-6 py-3.5 flex items-center justify-between\">\n          <div className=\"flex items-center gap-2.5\">\n            <div className=\"w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center\">\n              <BookOpen className=\"w-4 h-4 text-white\" />\n            </div>\n            <span className=\"text-sm font-semibold text-gray-900\">AI Knowledge Assistant</span>\n          </div>\n          <HealthBadge />\n        </div>\n      </header>\n\n      {/* Hero */}\n      <section className=\"max-w-5xl mx-auto px-6 pt-14 pb-10\">\n        <div className=\"max-w-2xl\">\n          <div className=\"inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-100 text-brand-600 text-xs font-semibold mb-5\">\n            <Zap className=\"w-3 h-3\" />\n            RAG-Powered Documentation Search\n          </div>\n          <h1 className=\"text-4xl font-bold text-gray-900 leading-tight tracking-tight\">\n            Ask anything about<br />your documentation.\n          </h1>\n          <p className=\"mt-4 text-base text-gray-500 leading-relaxed\">\n            Upload your PDFs, guides, or knowledge base articles. Then use the chat widget in the bottom-right corner to ask questions in plain language.\n          </p>\n        </div>\n      </section>\n\n      {/* Main content */}\n      <main className=\"max-w-5xl mx-auto px-6 pb-24\">\n        <div className=\"grid grid-cols-1 lg:grid-cols-2 gap-6\">\n\n          {/* Left: Document manager */}\n          <DocumentManager />\n\n          {/* Right: Integration guide */}\n          <div className=\"flex flex-col gap-5\">\n            <div className=\"bg-white rounded-2xl border border-gray-100 shadow-sm p-5\">\n              <div className=\"flex items-center gap-2.5 mb-4\">\n                <div className=\"w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center\">\n                  <Code2 className=\"w-4 h-4 text-indigo-500\" />\n                </div>\n                <h2 className=\"text-sm font-semibold text-gray-900\">Embed on any page</h2>\n              </div>\n              <p className=\"text-xs text-gray-500 mb-4 leading-relaxed\">\n                Copy the two script tags below into the <code className=\"font-mono bg-gray-100 px-1 py-0.5 rounded text-gray-700\">&lt;body&gt;</code> of any HTML page to add the chat widget. No build step or npm install required on the host page.\n              </p>\n              <pre className=\"bg-gray-900 text-green-300 text-xs rounded-xl p-4 overflow-x-auto leading-relaxed font-mono\">\n                <code>{`<script>\n  window.KnowledgeWidgetConfig = {\n    apiUrl: \"http://localhost:8000\",\n    title: \"AI Assistant\",\n    primaryColor: \"#1A56DB\"\n  };\n</script>\n<script src=\"/widget/chat-widget.js\"></script>`}</code>\n              </pre>\n            </div>\n\n            <div className=\"bg-white rounded-2xl border border-gray-100 shadow-sm p-5\">\n              <h2 className=\"text-sm font-semibold text-gray-900 mb-3\">How it works</h2>\n              <ol className=\"space-y-3\">\n                {[\n                  ['Upload documents', 'PDFs, TXT, MD, or HTML files are chunked, embedded, and stored in Qdrant.'],\n                  ['Ask a question', 'Your query is embedded and matched against document chunks by cosine similarity.'],\n                  ['Grounded answer', 'The top matching chunks are sent to Gemini Flash which answers only from that context.'],\n                  ['Source references', 'Every answer shows which document and chunk it came from.'],\n                ].map(([title, desc], i) => (\n                  <li key={i} className=\"flex gap-3\">\n                    <span className=\"flex-shrink-0 w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs font-bold flex items-center justify-center mt-0.5\">{i + 1}</span>\n                    <div>\n                      <p className=\"text-xs font-semibold text-gray-800\">{title}</p>\n                      <p className=\"text-xs text-gray-400 mt-0.5 leading-relaxed\">{desc}</p>\n                    </div>\n                  </li>\n                ))}\n              </ol>\n            </div>\n          </div>\n        </div>\n      </main>\n\n      {/* Floating chat widget */}\n      <ChatWidget title=\"AI Knowledge Assistant\" position=\"bottom-right\" />\n    </div>\n  );\n}\n"
+                }
+              ],
+              "expected_result": "File frontend/src/App.jsx is overwritten with the demo layout."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/App.jsx contains imports for DocumentManager, HealthBadge, and ChatWidget",
+              "frontend/src/App.jsx exports a default React component named App"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        },
+        {
+          "subtask_id": "T06-S04",
+          "title": "Update main.jsx entry point",
+          "purpose": "Ensure the Vite entry point imports the index.css (with Tailwind) and renders the App component.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite frontend/src/main.jsx with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/src/main.jsx",
+                  "content": "import React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport App from './App.jsx';\nimport './index.css';\n\nReactDOM.createRoot(document.getElementById('root')).render(\n  <React.StrictMode>\n    <App />\n  </React.StrictMode>\n);\n"
+                }
+              ],
+              "expected_result": "File frontend/src/main.jsx imports index.css and renders App."
+            },
+            {
+              "step_number": "2",
+              "instruction": "Overwrite frontend/index.html with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/index.html",
+                  "content": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>AI Knowledge Assistant</title>\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\" />\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  </body>\n</html>\n"
+                }
+              ],
+              "expected_result": "frontend/index.html has the root div and the module script pointing to /src/main.jsx"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/src/main.jsx imports './index.css'",
+              "frontend/index.html contains <div id=\"root\"></div>"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "DocumentManager.jsx exists",
+          "HealthBadge.jsx exists",
+          "App.jsx imports ChatWidget",
+          "main.jsx imports index.css",
+          "index.html contains the root div"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T07",
+      "task_name": "Standalone Chat Widget JS File (Framework-Agnostic)",
+      "objective": "Create frontend/widget/chat-widget.js — a single self-contained JavaScript file that injects the chat widget into any HTML page via a <script> tag without requiring React or npm.",
+      "subtasks": [
+        {
+          "subtask_id": "T07-S01",
+          "title": "Create the standalone chat-widget.js file",
+          "purpose": "Build a fully self-contained vanilla JS widget that renders the same floating chat badge and window using only the DOM and fetch API.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/widget/chat-widget.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/widget/chat-widget.js",
+                  "content": "(function () {\n  'use strict';\n\n  var config = window.KnowledgeWidgetConfig || {};\n  var API_URL = (config.apiUrl || 'http://localhost:8000').replace(/\\/$/, '');\n  var TITLE = config.title || 'AI Assistant';\n  var PRIMARY = config.primaryColor || '#1A56DB';\n  var POSITION = config.position || 'bottom-right';\n\n  var sessionId = sessionStorage.getItem('kw_session_id') || null;\n\n  /* ── Styles ── */\n  var style = document.createElement('style');\n  style.textContent = [\n    '#kw-badge{position:fixed;z-index:99999;width:56px;height:56px;border-radius:50%;background:' + PRIMARY + ';color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s;}',\n    '#kw-badge:hover{transform:scale(1.07);box-shadow:0 8px 32px rgba(0,0,0,.22);}',\n    '#kw-badge svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',\n    POSITION === 'bottom-left' ? '#kw-badge{bottom:24px;left:24px;}#kw-window{bottom:90px;left:24px;}' : '#kw-badge{bottom:24px;right:24px;}#kw-window{bottom:90px;right:24px;}',\n    '#kw-window{position:fixed;z-index:99998;width:370px;height:540px;background:#f8fafc;border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif;animation:kwSlideUp .22s cubic-bezier(.16,1,.3,1);}',\n    '@keyframes kwSlideUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}',\n    '#kw-header{background:' + PRIMARY + ';padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}',\n    '#kw-header-title{color:#fff;font-weight:600;font-size:14px;}',\n    '#kw-header-sub{color:rgba(255,255,255,.65);font-size:11px;margin-top:1px;}',\n    '#kw-header-actions{display:flex;gap:4px;}',\n    '.kw-icon-btn{background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;transition:background .15s;}',\n    '.kw-icon-btn:hover{background:rgba(255,255,255,.15);color:#fff;}',\n    '.kw-icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',\n    '#kw-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;}',\n    '#kw-messages::-webkit-scrollbar{width:4px;}#kw-messages::-webkit-scrollbar-track{background:transparent;}#kw-messages::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:4px;}',\n    '.kw-msg{max-width:82%;border-radius:16px;padding:10px 13px;font-size:13px;line-height:1.55;word-break:break-word;}',\n    '.kw-msg-user{background:' + PRIMARY + ';color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}',\n    '.kw-msg-assistant{background:#fff;color:#1f2937;border:1px solid #f1f5f9;box-shadow:0 1px 4px rgba(0,0,0,.06);border-bottom-left-radius:4px;align-self:flex-start;}',\n    '.kw-sources{margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:11px;color:#6b7280;}',\n    '.kw-source-item{display:flex;align-items:flex-start;gap:5px;margin-top:4px;background:#f8fafc;border-radius:6px;padding:4px 6px;}',\n    '.kw-source-icon{flex-shrink:0;margin-top:1px;}',\n    '.kw-source-icon svg{width:11px;height:11px;fill:none;stroke:' + PRIMARY + ';stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',\n    '.kw-typing{display:flex;align-items:center;gap:5px;padding:10px 13px;background:#fff;border:1px solid #f1f5f9;box-shadow:0 1px 4px rgba(0,0,0,.06);border-radius:16px;border-bottom-left-radius:4px;align-self:flex-start;}',\n    '.kw-dot{width:7px;height:7px;border-radius:50%;background:' + PRIMARY + ';opacity:.6;animation:kwBounce 1.2s infinite;}',\n    '.kw-dot:nth-child(2){animation-delay:.2s}.kw-dot:nth-child(3){animation-delay:.4s}',\n    '@keyframes kwBounce{0%,80%,100%{transform:scaleY(1)}40%{transform:scaleY(1.5)}}',\n    '.kw-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#94a3b8;font-size:13px;}',\n    '.kw-empty-icon{width:40px;height:40px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}',\n    '.kw-empty-icon svg{width:20px;height:20px;fill:none;stroke:' + PRIMARY + ';stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}',\n    '.kw-error{margin:0 4px;padding:8px 12px;background:#fef2f2;border:1px solid #fee2e2;border-radius:10px;font-size:12px;color:#dc2626;}',\n    '#kw-input-bar{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #f1f5f9;background:#fff;flex-shrink:0;}',\n    '#kw-input{flex:1;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:9px 12px;font-size:13px;font-family:inherit;resize:none;min-height:40px;max-height:110px;outline:none;color:#1f2937;transition:border .15s;}',\n    '#kw-input:focus{border-color:' + PRIMARY + ';background:#fff;}',\n    '#kw-send{flex-shrink:0;width:38px;height:38px;border-radius:11px;background:' + PRIMARY + ';color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,opacity .15s;}',\n    '#kw-send:hover{filter:brightness(1.1);}',\n    '#kw-send:disabled{opacity:.4;cursor:not-allowed;}',\n    '#kw-send svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',\n  ].join('');\n  document.head.appendChild(style);\n\n  /* ── SVG helpers ── */\n  function svg(paths, extra) {\n    return '<svg viewBox=\"0 0 24 24\" ' + (extra || '') + '>' + paths + '</svg>';\n  }\n  var ICON_CHAT   = svg('<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>');\n  var ICON_X      = svg('<line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/>');\n  var ICON_TRASH  = svg('<polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M9 6V4h6v2\"/>');\n  var ICON_SEND   = svg('<line x1=\"22\" y1=\"2\" x2=\"11\" y2=\"13\"/><polygon points=\"22 2 15 22 11 13 2 9 22 2\"/>');\n  var ICON_BOOK   = svg('<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/>');\n  var ICON_FILE   = svg('<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/>');\n\n  /* ── DOM ── */\n  var badge = document.createElement('button');\n  badge.id = 'kw-badge';\n  badge.setAttribute('aria-label', 'Open chat');\n  badge.innerHTML = ICON_CHAT;\n  document.body.appendChild(badge);\n\n  var win = null;\n  var msgList = null;\n  var inputEl = null;\n  var sendBtn = null;\n  var isOpen = false;\n  var isLoading = false;\n\n  function buildWindow() {\n    win = document.createElement('div');\n    win.id = 'kw-window';\n    win.innerHTML = [\n      '<div id=\"kw-header\">',\n      '  <div>',\n      '    <div id=\"kw-header-title\">' + escHtml(TITLE) + '</div>',\n      '    <div id=\"kw-header-sub\">Powered by RAG</div>',\n      '  </div>',\n      '  <div id=\"kw-header-actions\">',\n      '    <button class=\"kw-icon-btn\" id=\"kw-clear-btn\" title=\"Clear chat\">' + ICON_TRASH + '</button>',\n      '    <button class=\"kw-icon-btn\" id=\"kw-close-btn\" title=\"Close\">' + ICON_X + '</button>',\n      '  </div>',\n      '</div>',\n      '<div id=\"kw-messages\">',\n      '  <div class=\"kw-empty\" id=\"kw-empty\">',\n      '    <div class=\"kw-empty-icon\">' + ICON_BOOK + '</div>',\n      '    <strong style=\"color:#374151;font-size:13px\">Ask me anything</strong>',\n      '    <span style=\"margin-top:4px;font-size:12px\">I\\'ll search the knowledge base and answer from your documents.</span>',\n      '  </div>',\n      '</div>',\n      '<div id=\"kw-input-bar\">',\n      '  <textarea id=\"kw-input\" rows=\"1\" placeholder=\"Ask a question...\"></textarea>',\n      '  <button id=\"kw-send\" disabled aria-label=\"Send\">' + ICON_SEND + '</button>',\n      '</div>',\n    ].join('');\n    document.body.appendChild(win);\n\n    msgList = win.querySelector('#kw-messages');\n    inputEl = win.querySelector('#kw-input');\n    sendBtn = win.querySelector('#kw-send');\n\n    win.querySelector('#kw-close-btn').addEventListener('click', closeWidget);\n    win.querySelector('#kw-clear-btn').addEventListener('click', clearChat);\n    sendBtn.addEventListener('click', handleSend);\n    inputEl.addEventListener('input', onInput);\n    inputEl.addEventListener('keydown', function (e) {\n      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }\n    });\n  }\n\n  function escHtml(s) {\n    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');\n  }\n\n  function onInput() {\n    inputEl.style.height = 'auto';\n    inputEl.style.height = Math.min(inputEl.scrollHeight, 110) + 'px';\n    sendBtn.disabled = !inputEl.value.trim() || isLoading;\n  }\n\n  function appendMessage(role, content, sources) {\n    var empty = win.querySelector('#kw-empty');\n    if (empty) empty.remove();\n\n    var div = document.createElement('div');\n    div.className = 'kw-msg kw-msg-' + role;\n\n    var p = document.createElement('p');\n    p.style.margin = '0';\n    p.textContent = content;\n    div.appendChild(p);\n\n    if (role === 'assistant' && sources && sources.length) {\n      var srcDiv = document.createElement('div');\n      srcDiv.className = 'kw-sources';\n      srcDiv.innerHTML = '<strong style=\"font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#9ca3af\">Sources</strong>';\n      sources.forEach(function (s) {\n        var item = document.createElement('div');\n        item.className = 'kw-source-item';\n        item.innerHTML = '<span class=\"kw-source-icon\">' + ICON_FILE + '</span>' +\n          '<span><strong style=\"color:#374151\">' + escHtml(s.document_name) + '</strong>' +\n          ' — chunk ' + s.chunk_index +\n          ' (' + Math.round(s.score * 100) + '% match)</span>';\n        srcDiv.appendChild(item);\n      });\n      div.appendChild(srcDiv);\n    }\n\n    msgList.appendChild(div);\n    msgList.scrollTop = msgList.scrollHeight;\n  }\n\n  function appendTyping() {\n    var div = document.createElement('div');\n    div.className = 'kw-typing';\n    div.id = 'kw-typing';\n    div.innerHTML = '<div class=\"kw-dot\"></div><div class=\"kw-dot\"></div><div class=\"kw-dot\"></div>';\n    msgList.appendChild(div);\n    msgList.scrollTop = msgList.scrollHeight;\n  }\n\n  function removeTyping() {\n    var t = win.querySelector('#kw-typing');\n    if (t) t.remove();\n  }\n\n  function appendError(msg) {\n    var div = document.createElement('div');\n    div.className = 'kw-error';\n    div.textContent = msg;\n    msgList.appendChild(div);\n    msgList.scrollTop = msgList.scrollHeight;\n  }\n\n  function handleSend() {\n    var query = inputEl.value.trim();\n    if (!query || isLoading) return;\n    inputEl.value = '';\n    inputEl.style.height = 'auto';\n    sendBtn.disabled = true;\n    appendMessage('user', query);\n    appendTyping();\n    isLoading = true;\n\n    fetch(API_URL + '/api/v1/chat', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ query: query, session_id: sessionId }),\n    })\n      .then(function (res) {\n        if (!res.ok) return res.json().then(function (d) { throw new Error(d.detail || 'API error ' + res.status); });\n        return res.json();\n      })\n      .then(function (data) {\n        if (data.session_id && data.session_id !== sessionId) {\n          sessionId = data.session_id;\n          sessionStorage.setItem('kw_session_id', sessionId);\n        }\n        removeTyping();\n        appendMessage('assistant', data.answer, data.sources);\n      })\n      .catch(function (err) {\n        removeTyping();\n        appendError(err.message || 'Something went wrong. Please try again.');\n      })\n      .finally(function () {\n        isLoading = false;\n        sendBtn.disabled = !inputEl.value.trim();\n      });\n  }\n\n  function clearChat() {\n    if (msgList) {\n      msgList.innerHTML = '<div class=\"kw-empty\" id=\"kw-empty\"><div class=\"kw-empty-icon\">' + ICON_BOOK + '</div><strong style=\"color:#374151;font-size:13px\">Ask me anything</strong><span style=\"margin-top:4px;font-size:12px\">I\\'ll search the knowledge base and answer from your documents.</span></div>';\n    }\n    sessionId = null;\n    sessionStorage.removeItem('kw_session_id');\n  }\n\n  function openWidget() {\n    if (!win) buildWindow();\n    win.style.display = 'flex';\n    isOpen = true;\n    badge.innerHTML = ICON_X;\n    badge.setAttribute('aria-label', 'Close chat');\n    setTimeout(function () { if (inputEl) inputEl.focus(); }, 100);\n  }\n\n  function closeWidget() {\n    if (win) win.style.display = 'none';\n    isOpen = false;\n    badge.innerHTML = ICON_CHAT;\n    badge.setAttribute('aria-label', 'Open chat');\n  }\n\n  badge.addEventListener('click', function () {\n    if (isOpen) closeWidget(); else openWidget();\n  });\n\n})();\n"
+                }
+              ],
+              "expected_result": "File frontend/widget/chat-widget.js exists as a single self-contained IIFE."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/widget/chat-widget.js exists",
+              "File starts with (function () { and ends with })();",
+              "File contains no import or require statements (fully self-contained)",
+              "File references window.KnowledgeWidgetConfig for configuration"
+            ],
+            "possible_issues": ["JS syntax error in the IIFE"],
+            "fixes": ["Run: node --check frontend/widget/chat-widget.js to validate syntax without executing it"]
+          }
+        },
+        {
+          "subtask_id": "T07-S02",
+          "title": "Create a standalone HTML demo page for the widget",
+          "purpose": "Build a plain HTML page that loads the widget via two script tags so it can be tested without the React app.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Create the file frontend/widget/demo.html with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/widget/demo.html",
+                  "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Chat Widget Demo</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body { font-family: system-ui, sans-serif; background: #f0f4f8; color: #1f2937; }\n    .page { max-width: 720px; margin: 0 auto; padding: 60px 24px; }\n    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }\n    p  { color: #6b7280; line-height: 1.7; margin-bottom: 16px; }\n    .card { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; margin-top: 32px; }\n    .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }\n    pre { background: #111827; color: #86efac; border-radius: 10px; padding: 16px; font-size: 13px; overflow-x: auto; line-height: 1.6; }\n  </style>\n</head>\n<body>\n  <div class=\"page\">\n    <h1>Widget Demo Page</h1>\n    <p>This is a plain HTML page with no React, no npm, and no build step. The chat widget loads from two script tags and appears in the bottom-right corner.</p>\n    <p>Click the blue button in the bottom-right corner to open the chat. You can ask questions about any documents you have already ingested via the backend.</p>\n    <div class=\"card\">\n      <h2>Embed code</h2>\n      <pre>&lt;script&gt;\n  window.KnowledgeWidgetConfig = {\n    apiUrl: \"http://localhost:8000\",\n    title: \"AI Assistant\",\n    primaryColor: \"#1A56DB\"\n  };\n&lt;/script&gt;\n&lt;script src=\"./chat-widget.js\"&gt;&lt;/script&gt;</pre>\n    </div>\n  </div>\n\n  <!-- Widget integration -->\n  <script>\n    window.KnowledgeWidgetConfig = {\n      apiUrl: 'http://localhost:8000',\n      title: 'AI Assistant',\n      primaryColor: '#1A56DB'\n    };\n  </script>\n  <script src=\"./chat-widget.js\"></script>\n</body>\n</html>\n"
+                }
+              ],
+              "expected_result": "File frontend/widget/demo.html exists as a standalone HTML test page."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/widget/demo.html exists",
+              "File contains <script src=\"./chat-widget.js\"></script>",
+              "File contains window.KnowledgeWidgetConfig configuration object"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "frontend/widget/chat-widget.js exists and has no syntax errors",
+          "frontend/widget/demo.html exists",
+          "Run: node --check frontend/widget/chat-widget.js — exits with code 0"
+        ],
+        "possible_issues": ["IIFE syntax breaks due to escaped characters in content strings"],
+        "fixes": ["Run: node --check frontend/widget/chat-widget.js and review the reported line number"]
+      }
+    },
+    {
+      "task_id": "T08",
+      "task_name": "Vite Configuration Update",
+      "objective": "Configure Vite to proxy API requests to the backend during development so no CORS errors occur.",
+      "subtasks": [
+        {
+          "subtask_id": "T08-S01",
+          "title": "Update vite.config.js with API proxy",
+          "purpose": "Configure Vite's dev server to forward any request starting with /api to the FastAPI backend on port 8000.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Overwrite frontend/vite.config.js with the following exact content.",
+              "commands": [],
+              "files_to_create": [
+                {
+                  "path": "~/ai-knowledge-assistant/frontend/vite.config.js",
+                  "content": "import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    port: 5173,\n    proxy: {\n      '/api': {\n        target: 'http://localhost:8000',\n        changeOrigin: true,\n        secure: false,\n      },\n    },\n  },\n  build: {\n    outDir: 'dist',\n    sourcemap: true,\n  },\n});\n"
+                }
+              ],
+              "expected_result": "frontend/vite.config.js contains the proxy configuration pointing /api to http://localhost:8000"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "frontend/vite.config.js exists",
+              "File contains proxy: { '/api': { target: 'http://localhost:8000' } }"
+            ],
+            "possible_issues": [],
+            "fixes": []
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "vite.config.js has proxy configuration",
+          "Server port is set to 5173"
+        ],
+        "possible_issues": [],
+        "fixes": []
+      }
+    },
+    {
+      "task_id": "T09",
+      "task_name": "Final Project Structure Verification",
+      "objective": "Verify the complete directory structure is correct and both backend and frontend can start independently.",
+      "subtasks": [
+        {
+          "subtask_id": "T09-S01",
+          "title": "Verify the complete folder structure",
+          "purpose": "Confirm every required file and directory exists in the correct location before running the applications.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Run the following command to print the full project tree and confirm the structure.",
+              "commands": ["find ~/ai-knowledge-assistant -not -path '*/node_modules/*' -not -path '*/venv/*' -not -path '*/.git/*' -not -path '*/__pycache__/*' | sort"],
+              "files_to_create": [],
+              "expected_result": "Output includes: backend/app/, backend/tests/, backend/requirements.txt, backend/Dockerfile, backend/docker-compose.yml, frontend/src/components/widget/, frontend/src/components/demo/, frontend/src/hooks/, frontend/src/api/, frontend/widget/chat-widget.js, frontend/widget/demo.html"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "backend/ contains app/, tests/, requirements.txt, Dockerfile, docker-compose.yml, .env",
+              "frontend/ contains src/, widget/, package.json, vite.config.js, tailwind.config.js",
+              "frontend/src/components/widget/ contains ChatWidget.jsx, ChatWindow.jsx, ChatMessage.jsx, ChatInput.jsx",
+              "frontend/src/components/demo/ contains DocumentManager.jsx, HealthBadge.jsx",
+              "frontend/src/hooks/ contains useChat.js, useDocuments.js",
+              "frontend/src/api/ contains client.js, chat.js",
+              "frontend/widget/ contains chat-widget.js, demo.html"
+            ],
+            "possible_issues": ["A file from a previous task was not created"],
+            "fixes": ["Identify which file is missing from the tree output and re-run the step that creates it"]
+          }
+        },
+        {
+          "subtask_id": "T09-S02",
+          "title": "Start the backend and verify it is running",
+          "purpose": "Confirm the backend still runs correctly from its new /backend directory location.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Navigate into the backend directory.",
+              "commands": ["cd ~/ai-knowledge-assistant/backend"],
+              "files_to_create": [],
+              "expected_result": "Current directory is ~/ai-knowledge-assistant/backend"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Start Qdrant using Docker.",
+              "commands": ["docker-compose up -d qdrant && sleep 8"],
+              "files_to_create": [],
+              "expected_result": "Qdrant container is running."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Activate the virtual environment and start the FastAPI server in the background.",
+              "commands": [
+                "source venv/bin/activate",
+                "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &",
+                "sleep 6"
+              ],
+              "files_to_create": [],
+              "expected_result": "Uvicorn is running. Logs show 'application_ready'."
+            },
+            {
+              "step_number": "4",
+              "instruction": "Test the health endpoint.",
+              "commands": ["curl -s http://localhost:8000/api/v1/health | python3 -m json.tool"],
+              "files_to_create": [],
+              "expected_result": "JSON response with status: ok"
+            }
+          ],
+          "validation": {
+            "checks": [
+              "curl http://localhost:8000/api/v1/health returns {\"status\": \"ok\"}",
+              "No errors in uvicorn output"
+            ],
+            "possible_issues": ["Backend fails to start because .env is missing"],
+            "fixes": ["Run: ls ~/ai-knowledge-assistant/backend/.env — if missing, run: cp .env.example .env and set the required values"]
+          }
+        },
+        {
+          "subtask_id": "T09-S03",
+          "title": "Start the frontend dev server and verify it loads",
+          "purpose": "Confirm the React app starts and is accessible in the browser.",
+          "steps": [
+            {
+              "step_number": "1",
+              "instruction": "Open a new terminal tab. Navigate into the frontend directory.",
+              "commands": ["cd ~/ai-knowledge-assistant/frontend"],
+              "files_to_create": [],
+              "expected_result": "Current directory is ~/ai-knowledge-assistant/frontend"
+            },
+            {
+              "step_number": "2",
+              "instruction": "Start the Vite development server.",
+              "commands": ["npm run dev"],
+              "files_to_create": [],
+              "expected_result": "Vite starts. Terminal shows: 'Local: http://localhost:5173'. Open http://localhost:5173 in a browser."
+            },
+            {
+              "step_number": "3",
+              "instruction": "Open http://localhost:5173 in a browser. Confirm the page loads, shows the HealthBadge as green (API Connected), and the blue chat button appears in the bottom-right corner.",
+              "commands": [],
+              "files_to_create": [],
+              "expected_result": "Page loads without errors. HealthBadge shows green. Chat button is visible in the bottom-right."
+            },
+            {
+              "step_number": "4",
+              "instruction": "Open frontend/widget/demo.html directly in a browser using a local file server. Navigate into the widget directory and start a simple HTTP server.",
+              "commands": [
+                "cd ~/ai-knowledge-assistant/frontend/widget",
+                "python3 -m http.server 8080"
+              ],
+              "files_to_create": [],
+              "expected_result": "Server starts at http://localhost:8080. Open http://localhost:8080/demo.html in browser. The standalone widget loads and the chat badge appears."
+            }
+          ],
+          "validation": {
+            "checks": [
+              "http://localhost:5173 loads the React app without console errors",
+              "HealthBadge in the top-right shows green (requires backend to be running)",
+              "Clicking the chat button opens the chat window",
+              "http://localhost:8080/demo.html loads the standalone widget"
+            ],
+            "possible_issues": ["CORS error in browser console when widget calls the backend"],
+            "fixes": ["Confirm the backend has CORSMiddleware with allow_origins=['*'] in app/main.py. Restart uvicorn after any changes."]
+          }
+        }
+      ],
+      "task_validation": {
+        "checks": [
+          "Backend is running at http://localhost:8000",
+          "Frontend is running at http://localhost:5173",
+          "Standalone widget demo is accessible at http://localhost:8080/demo.html",
+          "Chat widget opens and sends messages successfully"
+        ],
+        "possible_issues": ["Frontend chat widget gets CORS error"],
+        "fixes": ["In backend/app/main.py confirm allow_origins=['*'] in CORSMiddleware. Restart backend."]
+      }
+    }
+  ]
+}
